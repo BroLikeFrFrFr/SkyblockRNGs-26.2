@@ -3,7 +3,7 @@ package com.brolikefrfr.skyblockrngs.client.rendering;
 import com.brolikefrfr.skyblockrngs.client.mixin.PictureInPictureRendererAccessor;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -64,9 +64,9 @@ public class ItemRenderer extends PictureInPictureRenderer<ItemRenderer.State> {
 		pose.translate(state.shiftX, state.shiftY, 0);
 		pose.scale(1, -1, -1);
 		// Items show their back at 0 degrees. The game's Totem animation also comes to rest half a turn further.
-		pose.mulPose(Axis.YP.rotationDegrees(state.rotY + 180));
-		pose.mulPose(Axis.XP.rotationDegrees(state.rotX));
-		pose.mulPose(Axis.ZP.rotationDegrees(state.rotZ));
+		pose.rotateDegrees(Axis.YP, state.rotY + 180);
+		pose.rotateDegrees(Axis.XP, state.rotX);
+		pose.rotateDegrees(Axis.ZP, state.rotZ);
 		// The light for flat items comes from the front, so the texture keeps its real brightness.
 		Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_FLAT);
 		state.item.submit(pose, collector, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);

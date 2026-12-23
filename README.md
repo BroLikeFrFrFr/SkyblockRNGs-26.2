@@ -1,6 +1,6 @@
 # SkyblockRNGs
 
-A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
+A client-side Fabric mod for Minecraft 26.3 and 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
 - 168 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
 - Shows the chance of the drop on the animation, with your Magic Find when the drop message says it.
@@ -13,14 +13,14 @@ Feel free to share the mod if you enjoy it but i am personally not promoting it 
 
 ## Install
 
-You need Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a settings button.
+You need Minecraft 26.3 or 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for the same version. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a settings button.
 
 In Prism Launcher:
 
-1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
+1. Choose **Add Instance**, pick version **26.3** or **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.0+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.0+26.3.jar`, or `SkyblockRNGs-1.0.0+26.2.jar` for 26.2.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.animation.Playback;
@@ -480,7 +480,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.waitFor(client -> list.playing() != null && list.playing().drop.key().equals("legendary_ender_dragon"));
 		context.runOnClient(client -> list.playing().seek(1500));
 		context.takeScreenshot("list-playing");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(read(context, list::playing) == null, "Escape should end the reveal");
 		context.runOnClient(client -> client.gui.setScreen(null));
@@ -546,9 +546,9 @@ public class RngsClientGameTest implements FabricClientGameTest {
 	/** Moves the real mouse to a control and presses it. */
 	private static void click(ClientGameTestContext context, String label) {
 		point(context, label);
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
@@ -633,7 +633,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.getInput().typeChars("glow");
 		context.waitTicks(3);
 		context.takeScreenshot("search");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> menu.open("Animation Studio"));
 		context.runOnClient(client -> Config.get().settings.set(Settings.KEYFRAME_EDITOR, true));
@@ -658,7 +658,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Active preset");
 		context.waitTicks(3);
 		context.takeScreenshot("dropdown");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		click(context, "Close");
 		context.waitTicks(2);
@@ -705,7 +705,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Exit fullscreen");
 		check(!read(context, menu::fullscreen), "the X should close the large preview");
 		click(context, "Fullscreen preview");
-		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(2);
 		check(!read(context, menu::fullscreen) && context.computeOnClient(client -> client.gui.screen()) == menu, "Escape should go back to the menu");
 	}
@@ -717,15 +717,15 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Grid off");
 		context.takeScreenshot("hud-editor");
 		point(context, "part Item");
-		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		context.getInput().moveCursor(300, 150);
 		context.waitTicks(2);
-		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		float x = read(context, () -> Config.get().style.num(StyleOptions.POS_X));
 		check(x > 0.1 && x < 0.22, "dragging should move the item, but it is at " + x);
-		context.getInput().pressKey(GLFW.GLFW_KEY_LEFT);
+		context.getInput().pressKey(InputConstants.KEY_LEFT);
 		context.waitTick();
 		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) < x, "the arrow keys should move it back a little");
 		context.takeScreenshot("hud-editor-moved");

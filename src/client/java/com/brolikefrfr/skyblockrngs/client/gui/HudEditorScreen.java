@@ -5,7 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.brolikefrfr.skyblockrngs.client.animation.Playback;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
@@ -350,7 +350,7 @@ public final class HudEditorScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		control = event.hasControlDownWithQuirk();
 
-		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			restX = 0;
 			restY = 0;
 			ui.press();

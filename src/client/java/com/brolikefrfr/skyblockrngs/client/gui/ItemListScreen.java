@@ -3,7 +3,7 @@ package com.brolikefrfr.skyblockrngs.client.gui;
 import java.util.List;
 import java.util.Locale;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.brolikefrfr.skyblockrngs.client.animation.CoinPopup;
 import com.brolikefrfr.skyblockrngs.client.animation.Playback;
@@ -169,7 +169,7 @@ public final class ItemListScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ui.press();
 		}
 
@@ -178,7 +178,7 @@ public final class ItemListScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ui.release();
 		}
 
@@ -204,7 +204,7 @@ public final class ItemListScreen extends Screen {
 		}
 
 		// Escape ends a running reveal first.
-		if (event.key() == GLFW.GLFW_KEY_ESCAPE && (playback != null || coins != null)) {
+		if (event.key() == InputConstants.KEY_ESCAPE && (playback != null || coins != null)) {
 			playback = null;
 			coins = null;
 			return true;

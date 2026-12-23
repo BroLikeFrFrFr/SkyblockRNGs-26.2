@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
@@ -477,7 +477,7 @@ public final class RngsScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ui.press();
 		}
 
@@ -486,7 +486,7 @@ public final class RngsScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			ui.release();
 		}
 
@@ -511,25 +511,25 @@ public final class RngsScreen extends Screen {
 			return true;
 		}
 
-		if (fullscreen && event.key() == GLFW.GLFW_KEY_ESCAPE) {
+		if (fullscreen && event.key() == InputConstants.KEY_ESCAPE) {
 			fullscreen = false;
 			return true;
 		}
 
 		if (event.hasControlDownWithQuirk()) {
-			if (event.key() == GLFW.GLFW_KEY_Z) {
+			if (event.key() == InputConstants.KEY_Z) {
 				step(event.hasShiftDown() ? redo : undo, event.hasShiftDown() ? undo : redo);
 				return true;
-			} else if (event.key() == GLFW.GLFW_KEY_Y) {
+			} else if (event.key() == InputConstants.KEY_Y) {
 				step(redo, undo);
 				return true;
-			} else if (event.key() == GLFW.GLFW_KEY_S) {
+			} else if (event.key() == InputConstants.KEY_S) {
 				save();
 				return true;
 			}
 		}
 
-		if (event.key() == GLFW.GLFW_KEY_SPACE) {
+		if (event.key() == InputConstants.KEY_SPACE) {
 			preview.toggle();
 			return true;
 		}

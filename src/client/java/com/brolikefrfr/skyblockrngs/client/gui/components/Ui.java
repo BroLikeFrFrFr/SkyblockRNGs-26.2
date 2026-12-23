@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
@@ -537,7 +537,7 @@ public final class Ui {
 
 	/** @return whether the key was used */
 	public boolean key(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_ESCAPE && (focus != null || open != null)) {
+		if (event.key() == InputConstants.KEY_ESCAPE && (focus != null || open != null)) {
 			if (focus != null) {
 				blur(false);
 			} else {
@@ -567,9 +567,9 @@ public final class Ui {
 			type(keyboard.getClipboard());
 		} else {
 			switch (event.key()) {
-				case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_TAB -> blur(true);
-				case GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_DELETE -> {
-					boolean back = event.key() == GLFW.GLFW_KEY_BACKSPACE;
+				case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER, InputConstants.KEY_TAB -> blur(true);
+				case InputConstants.KEY_BACKSPACE, InputConstants.KEY_DELETE -> {
+					boolean back = event.key() == InputConstants.KEY_BACKSPACE;
 
 					if (selectAll) {
 						edit = "";
@@ -583,10 +583,10 @@ public final class Ui {
 
 					changed();
 				}
-				case GLFW.GLFW_KEY_LEFT -> caret = selectAll ? 0 : Math.max(0, caret - 1);
-				case GLFW.GLFW_KEY_RIGHT -> caret = Math.min(edit.length(), caret + 1);
-				case GLFW.GLFW_KEY_HOME -> caret = 0;
-				case GLFW.GLFW_KEY_END -> caret = edit.length();
+				case InputConstants.KEY_LEFT -> caret = selectAll ? 0 : Math.max(0, caret - 1);
+				case InputConstants.KEY_RIGHT -> caret = Math.min(edit.length(), caret + 1);
+				case InputConstants.KEY_HOME -> caret = 0;
+				case InputConstants.KEY_END -> caret = edit.length();
 				default -> {
 					return true;
 				}
