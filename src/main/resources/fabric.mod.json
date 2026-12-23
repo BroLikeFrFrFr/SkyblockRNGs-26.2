@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "skyblockrngs",
+	"version": "${version}",
+	"name": "SkyblockRNGs",
+	"description": "Makes your rare SkyBlock drops pop up on screen like a totem. Change it however you want.",
+	"authors": [
+		"BroLikeFrFr"
+	],
+	"license": "MIT",
+	"icon": "assets/skyblockrngs/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.brolikefrfr.skyblockrngs.SkyblockRNGs"
+		],
+		"client": [
+			"com.brolikefrfr.skyblockrngs.client.SkyblockRNGsClient"
+		],
+		"modmenu": [
+			"com.brolikefrfr.skyblockrngs.client.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		"skyblockrngs.mixins.json",
+		{
+			"config": "skyblockrngs.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

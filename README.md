@@ -1,0 +1,111 @@
+# SkyblockRNGs
+
+A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
+
+- 168 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
+- Shows the chance of the drop on the animation, with your Magic Find when the drop message says it.
+- Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
+- Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
+- Everything can be changed: timing, movement, effects, text, sounds and position, for all drops, for one source or for one item.
+- Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves, sends messages or changes what is sent to the server, and it collects nothing.
+
+Feel free to share the mod if you enjoy it but i am personally not promoting it just a fun project.
+
+## Install
+
+You need Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a settings button.
+
+In Prism Launcher:
+
+1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
+2. Select the instance, choose **Edit**, then **Mods**.
+3. Choose **Download mods**, search for **Fabric API** and install it.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.0+26.2.jar`.
+5. Start the game, join any world and type `/srng test warden_heart`.
+
+## Commands
+
+`/skyblockrngs`, `/srng`, `/sbrng` and `/srngs` all do the same. Tab completes everything. Nothing you type here is sent to the server.
+
+| Command | What it does |
+| --- | --- |
+| `/srng` | Opens the menu |
+| `/srng items` | Shows every item with its picture. Click one to play it |
+| `/srng test <item>` | Previews a drop, for example `chimera` or `mythological_dye` |
+| `/srng test random`, `random dye`, `random slayer` | Previews a random drop |
+| `/srng test all`, `enabled`, `favourites`, `dyes`, `slayer`, `pets`, `books` | Previews a list |
+| `/srng test blaze`, `diana`, `mining`, `fishing`, ... | Previews the drops of one source |
+| `/srng test stop`, `pause`, `resume`, `skip`, `previous`, `restart` | Controls a list |
+| `/srng test lootshare <item>`, `meter <item>` | Previews a loot share or RNG Meter drop |
+| `/srng test preset <name>`, `sound <id>` | Previews a preset or a sound |
+| `/srng enable`, `disable`, `favourite`, `unfavourite <item>` | Changes one item |
+| `/srng list`, `list dyes`, `list enabled`, `list disabled` | Lists items |
+| `/srng preset list`, `apply <name>`, `save <name>` | Works with presets |
+| `/srng editor` | Moves everything around on the screen |
+| `/srng history`, `stats` | Shows your drops |
+| `/srng toggle`, `reload`, `version`, `help` | |
+| `/srng debug` | Shows what was detected last, and why it was shown or hidden |
+| `/srng debug simulate <message>` | Reads a message as if the server had sent it. Write colours as `&6` |
+
+Previews say **TEST** at the top of the screen and do not count as drops.
+
+Two keys, for opening the menu and skipping a reveal, can be set under Options, Controls. They have no key by default.
+
+## Settings
+
+Which drops you see is decided in this order:
+
+1. An item you turned on or off yourself stays that way.
+2. Favourites are always shown, unless you switch that off.
+3. The dyes that are sold in shops (Bingo Blue, Chocolate, Pure White and Pure Black) are off until you turn them on.
+4. Drops worth less than the minimum value, 15M coins by default, play no animation, but are still added to the history. When no price is known, only the most wanted items are shown. 17 wanted items, such as the Mythological Dye, Minos Relic and Manti-core, ignore this limit.
+5. Dyes are shown, unless you switch that off.
+6. Then the mode and the rules on the Filters page apply. Items with a base chance of 5% or more, and items that are crafted or bought, never play an animation.
+
+A Fossil Dye waits until you close the Fossil Excavator, so the menu does not cover it.
+
+A setting for one item wins over its source, which wins over the setting for all drops, which wins over the preset. The arrow next to a setting removes your change again.
+
+Presets: Classic, Minimal, Legendary, Mythic, Cinematic, Compact and Dye. You can save as many of your own as you like and share them as a code.
+
+Your own sounds go into `config/skyblockrngs/sounds` as `.ogg` files. Press **Read sounds folder** on the Sounds page afterwards.
+
+Cheaper drops play in 2.5 seconds instead of 3. When you change the timing yourself, your timing is used.
+
+The menu has five styles: Midnight, SkyBlock, Ocean, Crimson and Blocks. Choose one under General, Interface.
+
+## Prices and chances
+
+The mod downloads three public price lists every 15 minutes: Hypixel's Bazaar, the lowest BINs from lb.tricked.pro and recent sales from sky.coflnet.com. Nothing about you is sent, but these sites see your internet address like any site you visit. You can turn it off under Advanced, Prices.
+
+- **Bazaar items:** the sell offer price, but at most a quarter more than buyers pay right now.
+- **Auction items:** the lowest BIN, but at most a tenth above and a fifth below what the item really sold for lately.
+
+A list from 23 December 2026 is built in. It only decides which drops are cheap while no live price is known.
+
+**About the drop chances:** the chance shown under an item in the list is the best possible base chance. Many items also drop from other mobs or have tiers with a lower chance (like perwinkle dye), so I've simplified it and only put the best one. When you get a drop, the animation adds your Magic Find if the drop message shows it, and uses the chance of the mob you killed if the mod recognises it.
+
+The chances come from the Hypixel SkyBlock Wiki, checked on 23 December 2026. Items that are not a random drop say so instead.
+
+All settings are in `config/skyblockrngs`. Damaged files are copied to `backups` and replaced by the defaults.
+
+## Textures
+
+SkyBlock items get their looks in one of two ways, and the mod uses the same sources:
+
+1. **Hypixel's SkyBlock resource pack.** When it is loaded, items with their own model in it use that model.
+2. **Player heads.** 104 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
+
+Without the resource pack, about 20 newer items that only exist in that pack are shown as a similar vanilla item. When the drop was found in your inventory, the real item is always used.
+
+## Known limitations
+
+Drop detection has been tested with simulated messages, but not yet on the live Hypixel server.
+
+## Credits
+
+Item data comes from the [Hypixel API](https://api.hypixel.net) and the [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT). Drop chances and dye information come from the [Hypixel SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki). The effect pictures were made for this mod. See [THIRD_PARTY.md](THIRD_PARTY.md) for the licences.
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code as long as you keep the copyright notice. The parts in [THIRD_PARTY.md](THIRD_PARTY.md) keep their own licences.

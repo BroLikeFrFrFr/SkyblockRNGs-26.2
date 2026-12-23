@@ -1,0 +1,758 @@
+package com.brolikefrfr.skyblockrngs.test;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
+
+import org.lwjgl.glfw.GLFW;
+
+import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
+import com.brolikefrfr.skyblockrngs.client.animation.Playback;
+import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
+import com.brolikefrfr.skyblockrngs.client.commands.RngsCommands;
+import com.brolikefrfr.skyblockrngs.client.config.Config;
+import com.brolikefrfr.skyblockrngs.client.config.Settings;
+import com.brolikefrfr.skyblockrngs.client.config.StyleOptions;
+import com.brolikefrfr.skyblockrngs.client.config.Values;
+import com.brolikefrfr.skyblockrngs.client.detection.Drop;
+import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.Scope;
+import com.brolikefrfr.skyblockrngs.client.history.History;
+import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
+import com.brolikefrfr.skyblockrngs.client.registry.Registry;
+import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.sound.Sounds;
+
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEventListener;
+import net.minecraft.resources.Identifier;
+
+/** Runs the mod in a real client. Screenshots are written to the run directory for review. */
+public class RngsClientGameTest implements FabricClientGameTest {
+	private static final AnimationQueue QUEUE = AnimationQueue.INSTANCE;
+	private static final List<String> REQUESTED = List.of("mythological_dye", "archfiend_dye", "frostbitten_dye", "celeste_dye", "midnight_dye",
+			"pearlescent_dye", "pure_black_dye", "pure_white_dye", "chimera", "chimera_1", "high_class_archfiend_dice", "high_class_dice",
+			"judgement_core", "warden_heart", "overflux_capacitor", "necrons_handle", "dark_claymore", "divans_alloy", "shattered_locket", "legendary_scatha");
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			context.getInput().resizeWindow(1280, 720);
+			context.waitTicks(80);
+
+			if (Boolean.getBoolean("rngs.icon")) {
+				iconParts(context);
+				return;
+			}
+
+			if (Boolean.getBoolean("rngs.modmenu")) {
+				modMenu(context);
+				return;
+			}
+
+			reveals(context);
+			commands(context);
+			detection(context, world);
+			mobs(context, world);
+			customSounds(context);
+			performance(context);
+			menu(context);
+			hudEditor(context);
+			itemList(context);
+			sizes(context);
+			hypixelPack(context);
+		}
+
+		// Outside a world there is no view to blur.
+		context.runOnClient(client -> client.gui.setScreen(new RngsScreen(null)));
+		context.waitTicks(4);
+		fullscreen(context, context.computeOnClient(client -> (RngsScreen) client.gui.screen()), "fullscreen-no-world");
+		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
+	}
+
+	/** Pictures of real items for tools/generate-icon.ps1, on black and on white so that the background can be removed. */
+	private static void iconParts(ClientGameTestContext context) {
+		List<String> ids = List.of("warden_heart", "necrons_handle", "high_class_archfiend_dice", "judgement_core", "celeste_dye", "legendary_ender_dragon",
+				"legendary_scatha", "chimera_1", "overflux_capacitor", "divans_alloy", "pearlescent_dye", "minos_relic");
+
+		for (int background : new int[] {0xFF000000, 0xFFFFFFFF}) {
+			context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.Screen(net.minecraft.network.chat.Component.empty()) {
+				@Override
+				public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+					graphics.fill(0, 0, width, height, background);
+				}
+
+				@Override
+				public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+					float cell = 240f / client.getWindow().getGuiScale();
+
+					for (int i = 0; i < ids.size(); i++) {
+						RngItem item = Registry.find(ids.get(i));
+						var stack = ItemStacks.of(item).copy();
+						stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+						boolean head = item.skin() != null;
+						com.brolikefrfr.skyblockrngs.client.rendering.ItemRenderer.draw(graphics, stack, (i % 5 + 0.5f) * cell, (i / 5 + 0.5f) * cell, cell / 2,
+								cell * (head ? 1.1f : 0.8f), head ? -20 : 0, head ? (i % 2 == 0 ? -30 : 30) : 0, 0, 1);
+					}
+				}
+			}));
+			context.waitTicks(40);
+			context.takeScreenshot(background == 0xFF000000 ? "icon-black" : "icon-white");
+		}
+	}
+
+	/** Only with Mod Menu installed: how this mod looks in its list. */
+	private static void modMenu(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			try {
+				var type = Class.forName("com.terraformersmc.modmenu.gui.ModsScreen");
+				client.gui.setScreen((net.minecraft.client.gui.screens.Screen) type.getConstructor(net.minecraft.client.gui.screens.Screen.class).newInstance((Object) null));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+		});
+		context.waitTicks(20);
+		context.getInput().typeChars("skyblockrngs");
+		context.waitTicks(20);
+		context.takeScreenshot("modmenu-search");
+	}
+
+	private static void command(ClientGameTestContext context, String command) {
+		context.runOnClient(client -> client.player.connection.sendCommand(command));
+	}
+
+	private static void check(boolean condition, String message) {
+		if (!condition) {
+			throw new AssertionError(message);
+		}
+	}
+
+	private static <T> T read(ClientGameTestContext context, Supplier<T> value) {
+		return context.computeOnClient(client -> value.get());
+	}
+
+	private static void clear(ClientGameTestContext context) {
+		context.runOnClient(client -> QUEUE.clear());
+	}
+
+	private static String showing() {
+		Playback current = QUEUE.current();
+		return current == null ? null : current.drop.key();
+	}
+
+	/** Jumps to fixed moments, so that the pictures do not depend on the speed of the computer. */
+	private static void shot(ClientGameTestContext context, String command, String name, float... times) {
+		command(context, command);
+		context.waitFor(client -> QUEUE.current() != null);
+
+		for (float time : times) {
+			context.runOnClient(client -> QUEUE.current().seek(time));
+			context.takeScreenshot(name + (times.length > 1 ? "-" + (int) time : ""));
+		}
+
+		clear(context);
+	}
+
+	private static void reveals(ClientGameTestContext context) {
+		// Every item can be turned into a stack and every head texture exists on Mojang's server.
+		context.runOnClient(client -> Registry.all().forEach(ItemStacks::of));
+		List<RngItem> all = Registry.all();
+		context.waitFor(client -> all.stream().allMatch(i -> ItemStacks.prepare(ItemStacks.of(i))), 1200);
+		shot(context, "srng test warden_heart", "timeline", 150, 300, 420, 520, 600, 700, 900, 1500, 2100, 2400, 2600, 2750, 2900);
+
+		for (String id : List.of("necrons_handle", "mythological_dye", "celeste_dye", "pure_black_dye", "legendary_scatha", "high_class_dice", "chimera",
+				"legendary_ender_dragon", "judgement_core", "divans_alloy", "overflux_capacitor", "dark_claymore", "minos_relic")) {
+			shot(context, "srng test " + id, "item-" + id, 1500);
+		}
+
+		for (String preset : Presets.names()) {
+			shot(context, "srng test preset " + preset, "preset-" + preset, 1300);
+		}
+
+		shot(context, "srng test lootshare celeste_dye", "lootshare", 1500);
+
+		// The coins come after the reveal. Prices are switched to "Unknown" in case there is no internet.
+		context.runOnClient(client -> Config.get().settings.set(Settings.PRICE_UNKNOWN, true));
+
+		for (String id : List.of("warden_heart", "celeste_dye", "judgement_core")) {
+			command(context, "srng test " + id);
+			context.waitFor(client -> QUEUE.current() != null);
+			context.runOnClient(client -> QUEUE.current().seek(1_000_000));
+			context.waitFor(client -> QUEUE.coins() != null);
+			context.runOnClient(client -> QUEUE.coins().seek(800));
+			context.takeScreenshot("coins-" + id);
+			clear(context);
+		}
+
+		context.runOnClient(client -> Config.get().settings.unset(Settings.PRICE_UNKNOWN));
+	}
+
+	private static void commands(ClientGameTestContext context) {
+		int before = read(context, History.INSTANCE::totalDrops);
+
+		for (String id : REQUESTED) {
+			command(context, "skyblockrngs test " + id);
+			context.waitFor(client -> Registry.find(id).id().equals(showing()));
+		}
+
+		for (String name : RngsCommands.NAMES) {
+			clear(context);
+			command(context, name + " test meter warden_heart");
+			context.waitFor(client -> QUEUE.current() != null && QUEUE.current().drop.meter());
+		}
+
+		command(context, "srng test dyes");
+		context.waitFor(client -> QUEUE.tests.size() == RngsCommands.group("dyes").size() && showing() != null);
+		String first = read(context, RngsClientGameTest::showing);
+		command(context, "srng test skip");
+		context.waitFor(client -> showing() != null && !showing().equals(first));
+		command(context, "srng test previous");
+		context.waitFor(client -> first.equals(showing()));
+		command(context, "srng test pause");
+		context.waitFor(client -> QUEUE.tests.paused());
+		command(context, "srng test resume");
+		context.waitFor(client -> !QUEUE.tests.paused());
+		command(context, "srng test restart");
+		context.waitFor(client -> first.equals(showing()));
+		command(context, "srng test stop");
+		context.waitFor(client -> !QUEUE.tests.running() && showing() == null);
+
+		for (String group : RngsCommands.GROUPS) {
+			if (!group.equals("favourites")) {
+				command(context, "srng test " + group);
+				context.waitFor(client -> QUEUE.tests.size() == RngsCommands.group(group).size());
+				clear(context);
+			}
+		}
+
+		command(context, "srng disable celeste_dye");
+		context.waitFor(client -> Boolean.FALSE.equals(Config.get().rule(Registry.find("celeste_dye")).enabled));
+		command(context, "srng enable celeste_dye");
+		context.waitFor(client -> Boolean.TRUE.equals(Config.get().rule(Registry.find("celeste_dye")).enabled));
+		command(context, "srng favourite chimera");
+		command(context, "srng test favourites");
+		context.waitFor(client -> "chimera_1".equals(showing()));
+		clear(context);
+		command(context, "srng unfavourite chimera");
+		command(context, "srng preset apply Mythic");
+		context.waitFor(client -> Config.get().preset.equals("Mythic"));
+		command(context, "srng preset save Test Copy");
+		context.waitFor(client -> Presets.get("Test Copy") != null);
+		command(context, "srng preset apply Classic");
+		context.waitFor(client -> Config.get().preset.equals("Classic"));
+		context.runOnClient(client -> Presets.delete("Test Copy"));
+		command(context, "srng toggle");
+		context.waitFor(client -> !Config.get().settings.on(Settings.ENABLED));
+		command(context, "srng reload");
+		context.waitTicks(3);
+		check(!read(context, () -> Config.get().settings.on(Settings.ENABLED)), "the switch should be saved");
+		command(context, "srng toggle");
+
+		for (String other : List.of("help", "list", "list dyes", "list enabled", "list disabled", "preset list", "history", "stats", "debug", "version",
+				"test sound entity.experience_orb.pickup", "test random", "test random dye", "test random slayer")) {
+			command(context, "srng " + other);
+		}
+
+		context.waitTicks(5);
+		context.takeScreenshot("chat");
+		clear(context);
+		command(context, "srng debug simulate Alex: RARE DROP! Judgement Core");
+		context.waitTicks(5);
+		check(read(context, RngsClientGameTest::showing) == null, "player chat must not count");
+		command(context, "srng debug simulate &6&lINSANE DROP!  &7(&dJudgement Core&7) &b(+236% Magic Find)");
+		context.waitFor(client -> "judgement_core".equals(showing()));
+		clear(context);
+		check(read(context, History.INSTANCE::totalDrops) == before, "previews must not be counted");
+	}
+
+	private static void tell(TestSingleplayerContext world, String json) {
+		world.getServer().runCommand("tellraw @a " + json);
+	}
+
+	private static final List<String> SHOWN = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final List<String> HIDDEN = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static final List<String> SEEN_BY_MODS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+	private static void watchChat() {
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> SHOWN.add(message.getString()));
+		ClientReceiveMessageEvents.GAME_CANCELED.register((message, overlay) -> HIDDEN.add(message.getString()));
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+			SEEN_BY_MODS.add(message.getString());
+			return true;
+		});
+	}
+
+	private static boolean has(List<String> messages, String part) {
+		return messages.stream().anyMatch(m -> m.contains(part));
+	}
+
+	private static void detection(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.runOnClient(client -> watchChat());
+		int before = read(context, History.INSTANCE::totalDrops);
+		String name = context.computeOnClient(client -> client.getUser().getName());
+		String heart = "[{text:\"INSANE DROP!  \",color:\"red\",bold:true},{text:\"(\",color:\"gray\"},{text:\"Warden Heart\",color:\"light_purple\"},{text:\") (+300% Magic Find)\",color:\"aqua\"}]";
+		tell(world, heart);
+		context.waitTicks(10);
+		check(read(context, RngsClientGameTest::showing) == null, "nothing may happen outside SkyBlock");
+		check(has(SHOWN, "Warden Heart") && !has(HIDDEN, "Warden Heart"), "chat is left alone outside SkyBlock");
+		SHOWN.clear();
+		SEEN_BY_MODS.clear();
+
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		tell(world, heart);
+		context.waitFor(client -> "warden_heart".equals(showing()));
+		check(!read(context, () -> QUEUE.current().drop.test()), "this is a real drop");
+		check(has(HIDDEN, "Warden Heart") && !has(SHOWN, "Warden Heart"), "the message is hidden and still plays the animation");
+		check(has(SEEN_BY_MODS, "Warden Heart"), "other mods still get the message");
+		clear(context);
+
+		tell(world, "\"WOW! " + name + " found a Celeste Dye!\"");
+		context.waitFor(client -> "celeste_dye".equals(showing()));
+		clear(context);
+		tell(world, "\"WOW! " + name + " found a Holly Dye!\"");
+		context.waitFor(client -> "holly_dye".equals(showing()));
+		clear(context);
+		tell(world, "\"RARE DROP! Bowl of Fresh Air\"");
+		context.waitTicks(10);
+		check(read(context, RngsClientGameTest::showing) == null, "a cheap drop plays no animation");
+		check(read(context, () -> History.INSTANCE.newest().getFirst().name()).equals("Bowl of Fresh Air"), "but it is in the history");
+		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+		tell(world, "\"WOW! " + name + " found a Fossil Dye!\"");
+		context.waitTicks(20);
+		check(read(context, RngsClientGameTest::showing) == null && read(context, QUEUE::waiting) == 1, "a Fossil Dye waits for the menu to close");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.waitFor(client -> "fossil_dye".equals(showing()));
+		clear(context);
+		tell(world, "\"WOW! Alex found a Mythological Dye!\"");
+		tell(world, "\"Alex: RARE DROP! Warden Heart\"");
+		context.waitTicks(10);
+		check(read(context, RngsClientGameTest::showing) == null, "drops of other players must be ignored");
+		check(has(HIDDEN, "found a Celeste Dye") && has(HIDDEN, "found a Holly Dye"), "own dyes are hidden");
+		check(has(SHOWN, "Alex found a Mythological Dye") && has(SHOWN, "Alex: RARE DROP!"), "messages about other players stay");
+		tell(world, "\"RARE DROP! Revenant Viscera\"");
+		tell(world, "\"RARE DROP! Something Brand New\"");
+		context.waitTicks(10);
+		check(has(HIDDEN, "Revenant Viscera") && has(SHOWN, "Something Brand New"), "only known drops are hidden");
+		HIDDEN.clear();
+		context.runOnClient(client -> Config.get().settings.set(Settings.CHAT, "Show all"));
+		tell(world, "\"RARE DROP! Revenant Viscera\"");
+		context.waitTicks(10);
+		check(has(SHOWN, "Revenant Viscera") && !has(HIDDEN, "Revenant Viscera"), "messages can be shown again");
+		context.runOnClient(client -> Config.get().settings.unset(Settings.CHAT));
+
+		tell(world, "\"RARE DROP! Enchanted Book (+208% Magic Find)\"");
+		world.getServer().runCommand("give @a minecraft:enchanted_book[minecraft:custom_data={id:\"ENCHANTED_BOOK\",enchantments:{ultimate_chimera:1}}]");
+		context.waitFor(client -> "chimera_1".equals(showing()));
+		clear(context);
+		context.waitTicks(80);
+		check(read(context, History.INSTANCE::totalDrops) == before + 6, "six real drops should be counted, not " + (read(context, History.INSTANCE::totalDrops) - before));
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	private static void server(TestSingleplayerContext world, String... commands) {
+		for (String line : commands) {
+			world.getServer().runCommand(line);
+		}
+	}
+
+	/** The chance on the reveal depends on the mob that died, with its name above it like in SkyBlock. */
+	private static void mobs(ClientGameTestContext context, TestSingleplayerContext world) {
+		String me = context.computeOnClient(client -> client.getUser().getName());
+		String mob = "execute at @p run summon minecraft:pig ~2 ~ ~ {Tags:[\"mob\"],NoAI:1b,NoGravity:1b}";
+		String tag = "execute at @p run summon minecraft:armor_stand ~2 ~%s ~ {Tags:[\"mob\"],Marker:1b,Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"%s\"}";
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		// The tier is read from the quest in the sidebar.
+		server(world, "scoreboard objectives add side dummy \"SKYBLOCK\"", "scoreboard objectives setdisplay sidebar side", "scoreboard players set line side 1",
+				"scoreboard players display name line side \"Sven Packmaster III\"");
+
+		for (String owner : List.of("Alex", me)) {
+			server(world, mob, String.format(java.util.Locale.ROOT, tag, "1.2", "☠ Sven Packmaster 750k❤"), String.format(java.util.Locale.ROOT, tag, "0.9", "Spawned by: " + owner));
+			context.waitTicks(15);
+			server(world, "kill @e[tag=mob]");
+			context.waitTicks(10);
+			check(read(context, RngsClientGameTest::showing) == null, "a dying mob never plays an animation by itself");
+			tell(world, "\"WOW! " + me + " found a Celeste Dye!\"");
+			context.waitFor(client -> "celeste_dye".equals(showing()));
+			double chance = read(context, () -> QUEUE.current().drop.chance());
+			check(Math.abs(chance - (owner.equals(me) ? 0.0002 : 0.001)) < 1e-9, "the chance of the player's own boss, not " + chance);
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("chance-" + (owner.equals(me) ? "own" : "other"));
+			clear(context);
+		}
+
+		server(world, "scoreboard objectives remove side");
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	/** The player's own files must reach a sound channel and stay there, not only be accepted. */
+	private static void customSounds(ClientGameTestContext context) {
+		List<SoundInstance> played = new CopyOnWriteArrayList<>();
+		SoundEventListener listener = (sound, events, range) -> played.add(sound);
+		context.runOnClient(client -> {
+			Path folder = Config.get().folder.resolve("sounds");
+
+			try (InputStream in = client.getResourceManager().open(Identifier.withDefaultNamespace("sounds/ui/toast/challenge_complete.ogg"))) {
+				Files.createDirectories(folder);
+				Files.copy(in, folder.resolve("own-sound.ogg"), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+
+			Sounds.refresh();
+			client.getSoundManager().addListener(listener);
+		});
+		List<String> sounds = read(context, Sounds::custom);
+		check(sounds.contains("custom:own-sound.ogg"), "the file is found");
+
+		for (String id : sounds) {
+			played.clear();
+			context.runOnClient(client -> Config.get().style.set(StyleOptions.SOUND_ID, id));
+			command(context, "srng test celeste_dye");
+			context.waitFor(client -> showing() != null);
+			context.waitTicks(30);
+			SoundInstance sound = played.stream().filter(s -> s.getIdentifier().getNamespace().equals("skyblockrngs")).findFirst().orElse(null);
+			check(sound != null, id + " was not played");
+			check(context.computeOnClient(client -> client.getSoundManager().isActive(sound)), id + " stopped at once");
+			clear(context);
+		}
+
+		context.runOnClient(client -> {
+			client.getSoundManager().removeListener(listener);
+			Config.get().style.unset(StyleOptions.SOUND_ID);
+		});
+	}
+
+	/** Measures the work on the game thread. The graphics card is not included. */
+	private static void performance(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			for (String preset : List.of("Classic", "Mythic")) {
+				Playback playback = new Playback(Drop.test(Registry.find("warden_heart")), Presets.values(preset).flatten(), 1);
+				long best = Long.MAX_VALUE;
+
+				for (int round = 0; round < 8; round++) {
+					long start = System.nanoTime();
+
+					for (int i = 0; i < 500; i++) {
+						playback.seek(1 + (playback.motion.duration() - 2) * i / 500);
+						playback.draw(new GuiGraphicsExtractor(client, new GuiRenderState(), 0, 0), 0, 0, client.getWindow().getGuiScaledWidth(),
+								client.getWindow().getGuiScaledHeight());
+					}
+
+					best = Math.min(best, (System.nanoTime() - start) / 500);
+				}
+
+				System.out.println("[perf] " + preset + ": " + best / 1000 + " microseconds per frame");
+				check(best < 2_000_000, "a frame should take far less than 2 ms");
+			}
+		});
+	}
+
+	private static ItemListScreen openList(ClientGameTestContext context) {
+		command(context, "srng items");
+		context.waitForScreen(ItemListScreen.class);
+		context.waitTicks(4);
+		return context.computeOnClient(client -> (ItemListScreen) client.gui.screen());
+	}
+
+	private static void itemList(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		ItemListScreen list = openList(context);
+		context.takeScreenshot("list");
+		click(context, "Find an item");
+		context.getInput().typeChars("ender dragon");
+		context.waitTicks(3);
+		click(context, "play legendary_ender_dragon");
+		context.waitFor(client -> list.playing() != null && list.playing().drop.key().equals("legendary_ender_dragon"));
+		context.runOnClient(client -> list.playing().seek(1500));
+		context.takeScreenshot("list-playing");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(2);
+		check(read(context, list::playing) == null, "Escape should end the reveal");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.waitForScreen(null);
+	}
+
+	/** Runs only when a local copy of the pack was put into the resourcepacks folder. It is not part of the mod. */
+	private static void hypixelPack(ClientGameTestContext context) {
+		String pack = "file/Hypixel SkyBlock.zip";
+		boolean found = context.computeOnClient(client -> {
+			client.options.guiScale().set(0);
+			client.getResourcePackRepository().reload();
+			return client.getResourcePackRepository().isAvailable(pack) && client.getResourcePackRepository().addPack(pack);
+		});
+		System.out.println("[pack] " + (found ? "testing with Hypixel's pack" : "not found, skipped"));
+
+		if (!found) {
+			return;
+		}
+
+		context.runOnClient(client -> client.reloadResourcePacks());
+		context.waitTicks(20);
+		context.waitFor(client -> client.gui.overlay() == null, 1200);
+		List<RngItem> missing = read(context, () -> Registry.all().stream().filter(i -> i.packModel() != null
+				&& !ItemStacks.modelLoaded(net.minecraft.resources.Identifier.parse(i.packModel()))).toList());
+		check(missing.isEmpty(), "models missing from the pack: " + missing.stream().map(RngItem::id).toList());
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(5);
+		openList(context);
+
+		for (int part = 0; part < 6; part++) {
+			context.takeScreenshot("pack-list-" + part);
+			point(context, "Close");
+			context.getInput().setCursorPos(960, 540);
+			context.waitTick();
+			context.getInput().scroll(-30);
+			context.waitTicks(4);
+		}
+
+		context.runOnClient(client -> client.gui.setScreen(null));
+
+		for (String id : List.of("judgement_core", "divans_alloy", "dark_claymore", "necrons_handle", "overflux_capacitor")) {
+			shot(context, "srng test " + id, "pack-" + id, 1500);
+		}
+	}
+
+	private static double[] locate(net.minecraft.client.gui.screens.Screen screen, String label) {
+		return screen instanceof RngsScreen menu ? menu.locate(label) : screen instanceof HudEditorScreen editor ? editor.locate(label)
+				: screen instanceof ItemListScreen list ? list.locate(label) : null;
+	}
+
+	private static void point(ClientGameTestContext context, String label) {
+		context.waitFor(client -> locate(client.gui.screen(), label) != null, 60);
+		double[] at = context.computeOnClient(client -> {
+			double[] p = locate(client.gui.screen(), label);
+			int scale = client.getWindow().getGuiScale();
+			return new double[] {p[0] * scale, p[1] * scale};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTick();
+	}
+
+	/** Moves the real mouse to a control and presses it. */
+	private static void click(ClientGameTestContext context, String label) {
+		point(context, label);
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTick();
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+	}
+
+	private static RngsScreen openMenu(ClientGameTestContext context) {
+		command(context, "srng");
+		context.waitForScreen(RngsScreen.class);
+		context.waitTicks(4);
+		return context.computeOnClient(client -> (RngsScreen) client.gui.screen());
+	}
+
+	private static void menu(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		RngsScreen menu = openMenu(context);
+
+		for (String page : List.of("Testing", "General", "Animation Studio", "Appearance", "Text", "Effects", "Sounds", "Items", "Filters", "Presets",
+				"Drop History", "Advanced")) {
+			click(context, "page " + page);
+			check(page.equals(read(context, menu::page)), "the sidebar should open " + page);
+			context.waitTicks(4);
+			context.takeScreenshot("page-" + page.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+		}
+
+		for (String style : com.brolikefrfr.skyblockrngs.client.gui.Theme.STYLES) {
+			context.runOnClient(client -> Config.get().settings.set(Settings.UI_STYLE, style));
+
+			for (String page : List.of("Testing", "Items", "General")) {
+				context.runOnClient(client -> menu.open(page));
+				context.waitTicks(3);
+				context.takeScreenshot("style-" + style.toLowerCase(java.util.Locale.ROOT) + "-" + page.toLowerCase(java.util.Locale.ROOT));
+			}
+		}
+
+		context.runOnClient(client -> Config.get().settings.unset(Settings.UI_STYLE));
+
+		// A switch, undo, redo and saving.
+		click(context, "page Testing");
+		click(context, "Master switch");
+		check(!read(context, () -> Config.get().settings.on(Settings.ENABLED)), "the switch should turn the mod off");
+		click(context, "Undo");
+		check(read(context, () -> Config.get().settings.on(Settings.ENABLED)), "undo should turn it on again");
+		click(context, "Redo");
+		check(!read(context, () -> Config.get().settings.on(Settings.ENABLED)), "redo should turn it off");
+		click(context, "Undo");
+
+		// Every item has its own settings and inherits the rest.
+		RngItem heart = Registry.find("warden_heart");
+		context.runOnClient(client -> menu.edit(new Scope(null, heart), "Items"));
+		context.waitTicks(3);
+		context.takeScreenshot("item-details");
+		context.runOnClient(client -> menu.open("Effects"));
+		context.waitTicks(2);
+		click(context, "Glow");
+		check(!read(context, () -> Config.get().styleFor(heart).on(StyleOptions.GLOW)), "the glow should be off for this item");
+		check(read(context, () -> Config.get().styleFor(Registry.find("chimera")).on(StyleOptions.GLOW)), "other items should not change");
+		click(context, "Reset Glow");
+		check(read(context, () -> Config.get().styleFor(heart).on(StyleOptions.GLOW)), "it should inherit again");
+		context.runOnClient(client -> menu.edit(Scope.GLOBAL, "Items"));
+		context.waitTicks(2);
+
+		// Two items with the same name: one switch on and one off. They used to share one position and shake.
+		context.runOnClient(client -> {
+			Config.get().rule(Registry.find("legendary_ender_dragon")).enabled = true;
+			Config.get().rule(Registry.find("epic_ender_dragon")).enabled = false;
+		});
+		click(context, "Find an item");
+		context.getInput().typeChars("ender dragon");
+		context.waitTicks(20);
+		context.takeScreenshot("same-name-switches");
+		click(context, "Show Ender Dragon Pet");
+		check(!read(context, () -> Config.get().rule(Registry.find("legendary_ender_dragon")).enabled), "the first switch belongs to the first pet");
+		context.waitTicks(20);
+		context.takeScreenshot("same-name-switches-off");
+		context.runOnClient(client -> {
+			Config.get().rule(Registry.find("legendary_ender_dragon")).enabled = null;
+			Config.get().rule(Registry.find("epic_ender_dragon")).enabled = null;
+		});
+		context.waitTicks(2);
+
+		// Searching by typing.
+		click(context, "Search settings");
+		context.getInput().typeChars("glow");
+		context.waitTicks(3);
+		context.takeScreenshot("search");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(2);
+		context.runOnClient(client -> menu.open("Animation Studio"));
+		context.runOnClient(client -> Config.get().settings.set(Settings.KEYFRAME_EDITOR, true));
+		context.runOnClient(client -> Config.get().style.set(StyleOptions.KEYFRAMES, true));
+		context.waitTicks(3);
+		point(context, "section Timing");
+		context.getInput().scroll(-200);
+		context.waitTicks(3);
+		context.takeScreenshot("keyframes");
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.KEYFRAME_EDITOR);
+			Config.get().style.clear();
+		});
+
+		context.runOnClient(client -> menu.open("Testing"));
+		context.waitTicks(2);
+		fullscreen(context, menu, "fullscreen");
+
+		// Pop-ups.
+		context.runOnClient(client -> menu.open("Appearance"));
+		context.waitTicks(3);
+		click(context, "Active preset");
+		context.waitTicks(3);
+		context.takeScreenshot("dropdown");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(2);
+		click(context, "Close");
+		context.waitTicks(2);
+		context.takeScreenshot("closing");
+
+		if (context.computeOnClient(client -> client.gui.screen() != null)) {
+			click(context, "Discard changes");
+		}
+
+		context.waitForScreen(null);
+		context.runOnClient(client -> Config.get().settings.set(Settings.UI_BLUR, 21));
+		check(context.computeOnClient(client -> client.options.getMenuBackgroundBlurriness() == client.options.menuBackgroundBlurriness().get()),
+				"other menus should keep the blur of the game");
+		context.runOnClient(client -> Config.get().settings.unset(Settings.UI_BLUR));
+	}
+
+	/** Opens and closes the large preview, with the X and with Escape. */
+	private static void fullscreen(ClientGameTestContext context, RngsScreen menu, String name) {
+		click(context, "Fullscreen preview");
+		check(read(context, menu::fullscreen), "the button should open the large preview");
+		context.runOnClient(client -> menu.preview.seekTo(0.4f));
+		context.waitTicks(4);
+		context.takeScreenshot(name);
+
+		if (context.computeOnClient(client -> client.level != null)) {
+			int own = context.computeOnClient(client -> client.options.menuBackgroundBlurriness().get());
+			click(context, "Blur");
+			int blur = read(context, () -> Config.get().settings.integer(Settings.UI_BLUR));
+			check(blur == 12 || blur == 13, "the slider should set the blur, not " + blur);
+			check(context.computeOnClient(client -> client.options.getMenuBackgroundBlurriness()) == blur, "the menu should use its own blur");
+
+			for (int value : new int[] {0, 25}) {
+				context.runOnClient(client -> Config.get().settings.set(Settings.UI_BLUR, value));
+				context.waitTicks(4);
+				context.takeScreenshot(name + "-blur-" + value);
+			}
+
+			check(context.computeOnClient(client -> client.options.menuBackgroundBlurriness().get()) == own, "the setting of the game must not change");
+			context.runOnClient(client -> Config.get().settings.unset(Settings.UI_BLUR));
+		}
+
+		click(context, "Play preview");
+		check(read(context, menu.preview::playing), "the controls should work in fullscreen");
+		click(context, "Exit fullscreen");
+		check(!read(context, menu::fullscreen), "the X should close the large preview");
+		click(context, "Fullscreen preview");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitTicks(2);
+		check(!read(context, menu::fullscreen) && context.computeOnClient(client -> client.gui.screen()) == menu, "Escape should go back to the menu");
+	}
+
+	private static void hudEditor(ClientGameTestContext context) {
+		command(context, "srng editor");
+		context.waitForScreen(HudEditorScreen.class);
+		context.waitTicks(20);
+		click(context, "Grid off");
+		context.takeScreenshot("hud-editor");
+		point(context, "part Item");
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTick();
+		context.getInput().moveCursor(300, 150);
+		context.waitTicks(2);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		float x = read(context, () -> Config.get().style.num(StyleOptions.POS_X));
+		check(x > 0.1 && x < 0.22, "dragging should move the item, but it is at " + x);
+		context.getInput().pressKey(GLFW.GLFW_KEY_LEFT);
+		context.waitTick();
+		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) < x, "the arrow keys should move it back a little");
+		context.takeScreenshot("hud-editor-moved");
+		click(context, "Cancel");
+		context.waitForScreen(null);
+		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) == 0, "cancel should put it back");
+	}
+
+	private static void sizes(ClientGameTestContext context) {
+		int[][] windows = {{1920, 1080}, {1440, 1080}, {2560, 1440}, {1366, 768}, {854, 480}};
+
+		for (int[] window : windows) {
+			for (int scale : new int[] {0, 2}) {
+				context.runOnClient(client -> client.options.guiScale().set(scale));
+				context.getInput().resizeWindow(window[0], window[1]);
+				context.waitTicks(4);
+				RngsScreen menu = openMenu(context);
+
+				for (String page : List.of("Testing", "Items", "Effects")) {
+					context.runOnClient(client -> menu.open(page));
+					context.waitTicks(4);
+					context.takeScreenshot("size-" + window[0] + "x" + window[1] + "-gui" + scale + "-" + page.toLowerCase(java.util.Locale.ROOT));
+				}
+
+				context.runOnClient(client -> client.gui.setScreen(null));
+				shot(context, "srng test warden_heart", "size-" + window[0] + "x" + window[1] + "-gui" + scale + "-reveal", 1500);
+			}
+		}
+	}
+}
