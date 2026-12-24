@@ -141,11 +141,14 @@ public final class Sounds {
 	/** Uses the streamed entry in sounds.json, because the game skips sounds without one. The file replaces its empty audio. */
 	private static final class CustomSound extends AbstractSoundInstance implements FabricSoundInstance {
 		private final Path file;
+		/** What is left above the full volume of the game. */
+		private final float boost;
 
 		private CustomSound(Path file, float volume, float pitch) {
 			super(Identifier.fromNamespaceAndPath(SkyblockRNGs.MOD_ID, "custom"), SoundSource.MASTER, RandomSource.create());
 			this.file = file;
-			this.volume = volume;
+			this.volume = Math.min(1, volume);
+			boost = Math.max(1, volume);
 			this.pitch = pitch;
 			relative = true;
 			attenuation = Attenuation.NONE;
@@ -155,7 +158,8 @@ public final class Sounds {
 		public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary library, Identifier id, boolean repeat) {
 			return CompletableFuture.supplyAsync(() -> {
 				try {
-					return open(file);
+					AudioStream stream = open(file);
+					return boost > 1 ? new LouderStream(stream, boost) : stream;
 				} catch (IOException e) {
 					throw new CompletionException(e);
 				}

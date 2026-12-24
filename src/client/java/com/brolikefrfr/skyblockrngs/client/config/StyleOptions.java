@@ -120,7 +120,7 @@ public final class StyleOptions {
 	// Sound
 	public static final Option SOUND = SET.at("Sounds", "Reveal sound").toggle("sound.enabled", "Play a sound", true, "Plays with the impact.");
 	public static final Option SOUND_ID = SET.text("sound.id", "Sound", "minecraft:ui.toast.challenge_complete", "A game sound ID, or custom:file.ogg from the sounds folder.");
-	public static final Option SOUND_VOLUME = SET.num("sound.volume", "Volume", 0.7, 0, 1, 0.05, "Multiplied by the master volume.");
+	public static final Option SOUND_VOLUME = SET.num("sound.volume", "Volume", 0.7, 0, 2, 0.05, "Above 1 only makes your own sounds louder. Multiplied by the master volume.");
 	public static final Option SOUND_PITCH = SET.num("sound.pitch", "Pitch", 1, 0.5, 2, 0.05, "Higher is brighter.");
 	public static final Option SOUND_VARIATION = SET.num("sound.variation", "Pitch variation", 0, 0, 0.5, 0.01, "Random change each time.");
 

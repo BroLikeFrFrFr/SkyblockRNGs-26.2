@@ -23,7 +23,7 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.0-helmet+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.1+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
@@ -68,13 +68,13 @@ Which drops you see is decided in this order:
 
 A Fossil Dye waits until you close the Fossil Excavator, so the menu does not cover it.
 
-The mod sees by itself when you wear the High Class Archfiend Helmet. A drop that it doubles plays with the number you got on the item, for example 2, or 4 for two doubled Shattered Lockets. A drop that it deletes plays nothing, unless you turn on **Show deleted drops** on the General page. Then it says DELETED.
+The mod sees by itself when you wear the High Class Archfiend Helmet. A drop that it doubles plays with how many you got behind its name, for example x2, or x4 for two doubled Shattered Lockets. A drop that it deletes plays nothing, unless you turn on **Show deleted drops** on the General page. Then it says DELETED.
 
 A setting for one item wins over its source, which wins over the setting for all drops, which wins over the preset. The arrow next to a setting removes your change again.
 
 Presets: Classic, Minimal, Legendary, Mythic, Cinematic, Compact and Dye. You can save as many of your own as you like and share them as a code.
 
-Your own sounds go into `config/skyblockrngs/sounds` as `.ogg` files. Press **Read sounds folder** on the Sounds page afterwards.
+Your own sounds go into `config/skyblockrngs/sounds` as `.ogg` files. Press **Read sounds folder** on the Sounds page afterwards. Their volume goes up to 2, which is twice as loud as the file.
 
 Cheaper drops play in 2.5 seconds instead of 3. When you change the timing yourself, your timing is used.
 

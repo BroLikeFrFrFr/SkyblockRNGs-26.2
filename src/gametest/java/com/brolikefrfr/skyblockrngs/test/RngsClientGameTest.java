@@ -504,7 +504,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 		for (String id : sounds) {
 			played.clear();
-			context.runOnClient(client -> Config.get().style.set(StyleOptions.SOUND_ID, id));
+			context.runOnClient(client -> Config.get().style.set(StyleOptions.SOUND_ID, id).set(StyleOptions.SOUND_VOLUME, 2));
 			command(context, "srng test celeste_dye");
 			context.waitFor(client -> showing() != null);
 			context.waitTicks(30);
@@ -517,6 +517,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			client.getSoundManager().removeListener(listener);
 			Config.get().style.unset(StyleOptions.SOUND_ID);
+			Config.get().style.unset(StyleOptions.SOUND_VOLUME);
 		});
 	}
 

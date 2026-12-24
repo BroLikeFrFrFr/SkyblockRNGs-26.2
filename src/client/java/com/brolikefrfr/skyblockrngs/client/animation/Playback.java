@@ -141,7 +141,7 @@ public final class Playback {
 		graphics.nextStratum();
 		float half = size * Math.max(1, motion.maxScale()) * 0.95f;
 		ItemRenderer.draw(graphics, icon, x, y, half, shown * fill(icon), POSE.rotX, POSE.rotY, POSE.rotZ, opacity);
-		mark(graphics, minecraft.font, x, y, shown, opacity);
+		stamp(graphics, minecraft.font, x, y, shown, opacity);
 		graphics.nextStratum();
 		Particles.draw(graphics, style, settings, time, x, y, unit, size, particles,
 				style.str(StyleOptions.PARTICLE_SOURCE).equals("Rainbow"), opacity, seed);
@@ -158,30 +158,21 @@ public final class Playback {
 		}
 	}
 
-	/** The amount in the corner of the item, like in an inventory, or what the helmet did. */
-	private void mark(GuiGraphicsExtractor graphics, Font font, float x, float y, float shown, float opacity) {
-		if (!drop.deleted() && drop.quantity() < 2 || opacity < 0.02f || shown < 1) {
+	/** Says on the item that the helmet deleted it. */
+	private void stamp(GuiGraphicsExtractor graphics, Font font, float x, float y, float shown, float opacity) {
+		if (!drop.deleted() || opacity < 0.02f || shown < 1) {
 			return;
 		}
 
-		String text = drop.deleted() ? "DELETED" : String.valueOf(drop.quantity());
-		Component label = Component.literal(text).withStyle(ChatFormatting.BOLD);
+		Component label = Component.literal("DELETED").withStyle(ChatFormatting.BOLD);
 		int width = font.width(label) - 1;
-		// An item is 16 pixels wide in an inventory, a letter is 7 high.
-		float letter = drop.deleted() ? shown * 1.15f / width : Math.min(shown * 0.36f / 7, shown * 0.8f / width);
+		float letter = shown * 1.15f / width;
 		graphics.nextStratum();
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
-
-		if (drop.deleted()) {
-			graphics.pose().rotate(-0.25f);
-			graphics.pose().scale(letter, letter);
-			graphics.pose().translate(-width / 2f, -3.5f);
-		} else {
-			graphics.pose().translate(shown * 0.52f, shown * 0.52f);
-			graphics.pose().scale(letter, letter);
-			graphics.pose().translate(-width, -7);
-		}
+		graphics.pose().rotate(-0.25f);
+		graphics.pose().scale(letter, letter);
+		graphics.pose().translate(-width / 2f, -3.5f);
 
 		for (int side = 0; side < 9; side++) {
 			// The middle is drawn last, on top of its edge.
@@ -189,7 +180,7 @@ public final class Playback {
 			int dy = side == 8 ? 0 : (side < 4 ? side : side + 1) / 3 - 1;
 			graphics.pose().pushMatrix();
 			graphics.pose().translate(dx * 0.8f, dy * 0.8f);
-			graphics.text(font, label, 0, 0, Colors.fade(side < 8 ? 0xFF101014 : drop.deleted() ? 0xFFFF5555 : 0xFFFFFFFF, opacity), false);
+			graphics.text(font, label, 0, 0, Colors.fade(side < 8 ? 0xFF101014 : 0xFFFF5555, opacity), false);
 			graphics.pose().popMatrix();
 		}
 
