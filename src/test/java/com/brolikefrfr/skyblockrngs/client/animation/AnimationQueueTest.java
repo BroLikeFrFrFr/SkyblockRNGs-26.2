@@ -201,4 +201,21 @@ class AnimationQueueTest {
 		assertEquals("chimera_1", showing());
 		assertTrue(queue.current().drop.test());
 	}
+
+	@Test
+	void deletedDropsAreNotMixedWithRealOnesAndHaveNoCoins() {
+		Config.get().settings.set(Settings.PRICE_UNKNOWN, true);
+		queue.play(real("chimera"));
+		run(100);
+		queue.play(real("smite_7").withQuantity(2));
+		queue.play(real("smite_7").asDeleted());
+		queue.play(real("smite_7").withQuantity(2));
+		assertEquals(2, queue.waiting());
+		assertEquals(4, queue.waitingDrops().getFirst().quantity());
+		queue.clear();
+		queue.play(real("chimera").asDeleted());
+		run(3100);
+		assertNull(showing());
+		assertNull(queue.coins());
+	}
 }

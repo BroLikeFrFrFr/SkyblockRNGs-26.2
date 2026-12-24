@@ -4,6 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
+import com.brolikefrfr.skyblockrngs.client.detection.rewards.HelmetRoll;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 
 /** Reads chat in order. It remembers when a list of rewards is being printed over several lines. */
@@ -20,9 +21,17 @@ public final class RewardParser {
 	private long blockEnds;
 	private int blockLines;
 	private boolean inList;
+	private final HelmetText helmet = new HelmetText();
+	private HelmetRoll roll;
 
 	/** @return the reward for the local player in this message, or null */
 	public Reward parse(ChatMessage message) {
+		Reward reward = read(message);
+		roll = helmet.read(message, reward);
+		return reward;
+	}
+
+	private Reward read(ChatMessage message) {
 		String plain = message.plain();
 		inList = false;
 		Matcher matcher = BLOCK.matcher(plain);
@@ -46,7 +55,10 @@ public final class RewardParser {
 		if (block != null) {
 			matcher = BLOCK_LINE.matcher(plain);
 
-			if (message.time() > blockEnds || ++blockLines > BLOCK_LINES || !plain.isBlank() && !matcher.matches() || SEPARATOR.matcher(plain).matches()) {
+			if (plain.contains("JACKPOT!") || plain.contains("WOMP WOMP!")) {
+				// The helmet may speak between the lines of a list.
+				return null;
+			} else if (message.time() > blockEnds || ++blockLines > BLOCK_LINES || !plain.isBlank() && !matcher.matches() || SEPARATOR.matcher(plain).matches()) {
 				block = null;
 			} else if (matcher.matches()) {
 				inList = true;
@@ -64,7 +76,13 @@ public final class RewardParser {
 		return inList;
 	}
 
+	/** What the last message said about the High Class Archfiend Helmet, or null. It can come together with a reward. */
+	public HelmetRoll roll() {
+		return roll;
+	}
+
 	public void reset() {
 		block = null;
+		helmet.reset();
 	}
 }

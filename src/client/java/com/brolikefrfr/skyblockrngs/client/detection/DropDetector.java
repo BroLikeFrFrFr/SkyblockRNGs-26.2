@@ -12,6 +12,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Values;
 import com.brolikefrfr.skyblockrngs.client.detection.chat.ChatMessage;
 import com.brolikefrfr.skyblockrngs.client.detection.chat.RewardParser;
 import com.brolikefrfr.skyblockrngs.client.detection.inventory.InventoryTracker;
+import com.brolikefrfr.skyblockrngs.client.detection.rewards.HelmetRoll;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.RewardProcessor;
 import com.brolikefrfr.skyblockrngs.client.history.History;
@@ -30,7 +31,8 @@ import net.minecraft.util.Util;
 public final class DropDetector {
 	private static final Pattern SACK_ITEM = Pattern.compile("^\\s*\\+(?<count>[\\d,]+) (?<name>.+?) \\(.+\\)\\s*$");
 	private static final RewardParser PARSER = new RewardParser();
-	private static final RewardProcessor PROCESSOR = new RewardProcessor(InventoryTracker.INSTANCE, DropDetector::accept);
+	private static final RewardProcessor PROCESSOR = new RewardProcessor(InventoryTracker.INSTANCE, DropDetector::accept, DropDetector::expect,
+			() -> Helmet.INSTANCE.holdTime(Util.getMillis()));
 	private static Object level;
 	private static boolean played;
 	private static Component hidden;
@@ -68,20 +70,35 @@ public final class DropDetector {
 		Values settings = Config.get().settings;
 		long now = Util.getMillis();
 		Reward reward = PARSER.parse(ChatMessage.of(message, Minecraft.getInstance().getUser().getName(), now));
+		HelmetRoll roll = settings.on(Settings.HELMET) ? PARSER.roll() : null;
+		played = false;
 
 		if (reward != null) {
 			if (settings.on(Settings.DEBUG)) {
 				SkyblockRNGs.LOGGER.info("[debug] Reward message: {}", reward);
 			}
 
-			played = false;
 			PROCESSOR.onReward(reward, now, settings.integer(Settings.CORRELATE), settings.on(Settings.DETECT_BOOKS));
 
 			if (!PARSER.inList() && DropFilter.hidesMessage(reward, played, settings)) {
 				hidden = message;
 			}
-		} else if (settings.on(Settings.DETECT_SACKS) && message.getString().startsWith("[Sacks]")) {
+		} else if (roll == null && settings.on(Settings.DETECT_SACKS) && message.getString().startsWith("[Sacks]")) {
 			readSacks(message);
+		}
+
+		if (roll != null) {
+			if (settings.on(Settings.DEBUG)) {
+				SkyblockRNGs.LOGGER.info("[debug] Helmet message: {}", roll);
+			}
+
+			played = false;
+			PROCESSOR.onRoll(roll, now, settings.integer(Settings.CORRELATE), settings.on(Settings.DETECT_BOOKS));
+
+			// Without an animation this message is the only sign of what the helmet did, so it stays.
+			if (played && !settings.str(Settings.CHAT).equals("Show all")) {
+				hidden = message;
+			}
 		}
 	}
 
@@ -119,6 +136,7 @@ public final class DropDetector {
 		if (client.level != null) {
 			Values settings = Config.get().settings;
 			boolean active = settings.on(Settings.ENABLED) && (!settings.on(Settings.ONLY_SKYBLOCK) || SkyBlock.active());
+			Helmet.INSTANCE.tick(client, now);
 			var gains = InventoryTracker.INSTANCE.tick(client, now);
 
 			if (active && client.player != null) {
@@ -133,6 +151,11 @@ public final class DropDetector {
 		}
 	}
 
+	/** A drop that waits for the helmet. Whether its message is hidden is decided now. */
+	private static void expect(Drop drop) {
+		played |= DropFilter.reject(drop, Config.get(), Prices.INSTANCE.worth(drop)) == null;
+	}
+
 	private static void accept(Drop found) {
 		Config config = Config.get();
 		double base = found.item() == null ? 0 : Kills.INSTANCE.chance(found.item(), Util.getMillis());
@@ -145,7 +168,7 @@ public final class DropDetector {
 			SkyblockRNGs.LOGGER.info("[debug] {}", lastDecision);
 		}
 
-		if (reason == null || reason.equals(DropFilter.CHEAP)) {
+		if (!drop.deleted() && (reason == null || reason.equals(DropFilter.CHEAP))) {
 			History.INSTANCE.add(drop, price);
 		}
 

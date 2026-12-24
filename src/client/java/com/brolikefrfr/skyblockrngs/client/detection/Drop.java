@@ -20,16 +20,19 @@ import net.minecraft.world.item.ItemStack;
  * @param stack      the real item from the inventory, or null
  * @param label      shown at the top of the screen, for example "TEST"; null for a real drop. Labelled drops
  *                   never reach the history.
- * @param base       base chance in percent from the mob that dropped it, or 0 for the best chance of the item
+* @param base       base chance in percent from the mob that dropped it, or 0 for the best chance of the item
+ * @param deleted    whether the High Class Archfiend Helmet took it away, so the player never got it
  */
 public record Drop(RngItem item, String name, int nameColor, String title, int titleColor, DropClass dropClass, int quantity, String magicFind,
-		Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label, double base) {
+		Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label, double base, boolean deleted) {
+	private static final int RED = 0xFF5555;
+
 	public Drop(RngItem item, String name, int nameColor, String title, int titleColor, DropClass dropClass, int quantity, String magicFind,
 			Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label) {
-		this(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, 0);
+		this(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, 0, false);
 	}
 
-	public enum Origin { DROP, PET, DYE, CHEST, CATCH, CROP, REWARD, INVENTORY, SACK }
+	public enum Origin { DROP, PET, DYE, CHEST, CATCH, CROP, REWARD, INVENTORY, SACK, HELMET }
 
 	public static Drop test(RngItem item) {
 		return sample(item, "TEST");
@@ -52,23 +55,32 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 	}
 
 	public Drop withLootshare() {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, true, meter, helped, stack, label, base);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, true, meter, helped, stack, label, base, deleted);
 	}
 
 	public Drop withMeter() {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, true, helped, stack, label, base);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, true, helped, stack, label, base, deleted);
 	}
 
 	public Drop withQuantity(int amount) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, amount, magicFind, origin, lootshare, meter, helped, stack, label, base);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, amount, magicFind, origin, lootshare, meter, helped, stack, label, base, deleted);
 	}
 
 	public Drop withStack(ItemStack real) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base, deleted);
+	}
+
+	public Drop withLabel(String text) {
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, text, base, deleted);
+	}
+
+	/** This drop after the High Class Archfiend Helmet deleted it. */
+	public Drop asDeleted() {
+		return new Drop(item, name, nameColor, "WOMP WOMP!", RED, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, base, true);
 	}
 
 	public Drop withChance(double percent, String magicFindText) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFindText, origin, lootshare, meter, helped, stack, label, percent);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFindText, origin, lootshare, meter, helped, stack, label, percent, deleted);
 	}
 
 	/** The chance of this drop in percent with the Magic Find it had, or 0 when it is not known or it came from the RNG Meter. */
@@ -78,7 +90,7 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 	}
 
 	public Drop identified(RngItem found, ItemStack real) {
-		return new Drop(found, found.name(), found.rarityColor(), title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base);
+		return new Drop(found, found.name(), found.rarityColor(), title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base, deleted);
 	}
 
 	public ItemStack icon() {
@@ -95,10 +107,10 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 	}
 
 	public int accentColor() {
-		return item != null ? item.accentColor() : rarityColor();
+		return deleted ? RED : item != null ? item.accentColor() : rarityColor();
 	}
 
 	public boolean isDye() {
-		return item != null && item.kind() == RngItem.Kind.DYE && item.color() >= 0;
+		return !deleted && item != null && item.kind() == RngItem.Kind.DYE && item.color() >= 0;
 	}
 }

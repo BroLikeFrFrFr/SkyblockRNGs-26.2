@@ -64,6 +64,19 @@ public final class TestingPage extends Page {
 			return at - y;
 		}
 
+		at += 22;
+		int half = (w - 4) / 2;
+
+		if (ui.button("Doubled", x, at, half, 18, false, "As if the High Class Archfiend Helmet had doubled it.")) {
+			screen.playOnScreen(Drop.test(item).withQuantity(2), null);
+			return at - y;
+		}
+
+		if (ui.button("Deleted", x + half + 4, at, half, 18, false, "As if the High Class Archfiend Helmet had deleted it. Turn it on for real drops on the General page.")) {
+			screen.playOnScreen(Drop.test(item).asDeleted(), null);
+			return at - y;
+		}
+
 		at += 26;
 		TestRun run = AnimationQueue.INSTANCE.tests;
 

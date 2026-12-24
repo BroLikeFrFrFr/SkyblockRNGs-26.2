@@ -25,7 +25,9 @@ class RewardProcessorTest {
 	private static final String CHIMERA = "ULTIMATE_CHIMERA;1";
 	private final InventoryTracker inventory = new InventoryTracker();
 	private final List<Drop> drops = new ArrayList<>();
-	private final RewardProcessor processor = new RewardProcessor(inventory, drops::add);
+	private final List<Drop> expected = new ArrayList<>();
+	private long hold;
+	private final RewardProcessor processor = new RewardProcessor(inventory, drops::add, expected::add, () -> hold);
 	private final RewardParser parser = new RewardParser();
 	private final Map<String, Integer> items = new HashMap<>();
 	private long now = 10_000;
@@ -43,6 +45,10 @@ class RewardProcessorTest {
 
 		if (reward != null) {
 			processor.onReward(reward, now, 2500, true);
+		}
+
+		if (parser.roll() != null) {
+			processor.onRoll(parser.roll(), now, 2500, true);
 		}
 	}
 
@@ -184,5 +190,185 @@ class RewardProcessorTest {
 		now += 3500;
 		give("ENDER_PEARL", 1);
 		assertTrue(drops.isEmpty());
+	}
+
+	private static final String JACKPOT = "JACKPOT! You just DOUBLED a ";
+	private static final String WOMP = "WOMP WOMP! You just DELETED a ";
+
+	/** Name, amount and whether it was deleted, for example "chimera_1 x2" or "chimera_1 x1 deleted". */
+	private List<String> results() {
+		return drops.stream().map(d -> d.key() + " x" + d.quantity() + (d.deleted() ? " deleted" : "")).toList();
+	}
+
+	@Test
+	void theHelmetDoublesOrDeletesTheDropBeforeItsMessage() {
+		hold = 1200;
+		chat("INSANE DROP!  (Warden Heart) (+300% Magic Find)");
+		assertEquals(1, expected.size());
+		assertTrue(drops.isEmpty(), "it waits for the helmet");
+		later(50);
+		chat(JACKPOT + "Warden Heart!");
+		assertEquals(List.of("warden_heart x2"), results());
+		assertEquals("INSANE DROP!", drops.getFirst().title());
+		assertEquals("300%", drops.getFirst().magicFind());
+		chat("INSANE DROP!  (Warden Heart) (+300% Magic Find)");
+		chat(WOMP + "Warden Heart!");
+		later(5000);
+		assertEquals(List.of("warden_heart x2", "warden_heart x1 deleted"), results());
+	}
+
+	@Test
+	void aDropThatTheHelmetDoesNotTouchPlaysAfterTheWait() {
+		hold = 1200;
+		chat("VERY RARE DROP!  (Judgement Core)");
+		later(1100);
+		assertTrue(drops.isEmpty());
+		later(100);
+		assertEquals(List.of("judgement_core x1"), results());
+	}
+
+	@Test
+	void aDoubledChimeraIsShownHoweverItIsAnnounced() {
+		for (long wait : new long[] {1200, 100}) {
+			for (String name : List.of("Chimera!", "Chimera I!", "Enchanted Book (Chimera I)!")) {
+				for (String drop : List.of("RARE DROP! Enchanted Book (Chimera I) (+208% Magic Find)", BOOK, "")) {
+					drops.clear();
+					processor.reset();
+					hold = wait;
+					now += 60_000;
+
+					if (!drop.isEmpty()) {
+						chat(drop);
+					}
+
+					chat(JACKPOT + name);
+					later(100);
+					give(CHIMERA, 1);
+					later(100);
+					give(CHIMERA, 1);
+					later(10_000);
+					assertEquals(List.of("chimera_1 x2"), results(), drop + " / " + name);
+				}
+			}
+		}
+	}
+
+	@Test
+	void theHelmetMayNotNameTheBookEither() {
+		hold = 1200;
+		chat(BOOK);
+		chat(JACKPOT + "Enchanted Book!");
+		later(300);
+		give(CHIMERA, 2);
+		assertEquals(List.of("chimera_1 x2"), results());
+		later(20_000);
+		drops.clear();
+		chat(JACKPOT + "Enchanted Book!");
+		later(300);
+		give(CHIMERA, 2);
+		assertEquals(List.of("chimera_1 x2"), results());
+		later(20_000);
+		drops.clear();
+		chat(BOOK);
+		chat(WOMP + "Enchanted Book (Chimera I)!");
+		later(5000);
+		assertEquals(List.of("chimera_1 x1 deleted"), results());
+	}
+
+	@Test
+	void aBookThatArrivedFirstIsDoubledToo() {
+		hold = 1200;
+		give(CHIMERA, 1);
+		chat(BOOK);
+		chat(JACKPOT + "Chimera I!");
+		later(5000);
+		assertEquals(List.of("chimera_1 x2"), results());
+	}
+
+	@Test
+	void theMessageOfTheHelmetIsEnough() {
+		chat(JACKPOT + "Shattered Locket!");
+		assertEquals(List.of("shattered_locket x2"), results());
+		assertEquals("JACKPOT!", drops.getFirst().title());
+		later(100);
+		chat("RARE DROP! Shattered Locket");
+		later(5000);
+		assertEquals(1, drops.size(), "a drop message that comes later is the same drop");
+	}
+
+	@Test
+	void twoLocketsBecomeFour() {
+		hold = 1200;
+		String header = "  VANGUARD CORPSE LOOT! ";
+		// One message for both, a message for each, and messages before the end of the list.
+		for (List<String> lines : List.of(List.of("    Shattered Locket x2", JACKPOT + "Shattered Locket x2!"),
+				List.of("    Shattered Locket x2", JACKPOT + "Shattered Locket!", JACKPOT + "Shattered Locket!"),
+				List.of("    Glacite Powder x500", JACKPOT + "Shattered Locket x2!", "    Shattered Locket x2"))) {
+			drops.clear();
+			now += 60_000;
+			processor.tick(now);
+			chat(header);
+			lines.forEach(this::chat);
+			later(5000);
+			assertEquals(List.of("shattered_locket x4"), results(), lines.toString());
+		}
+	}
+
+	@Test
+	void eachOfTwoLocketsHasItsOwnLuck() {
+		hold = 1200;
+		chat("  VANGUARD CORPSE LOOT! ");
+		chat("    Shattered Locket x2");
+		chat(JACKPOT + "Shattered Locket!");
+		chat(WOMP + "Shattered Locket!");
+		later(5000);
+		assertEquals(List.of("shattered_locket x2", "shattered_locket x1 deleted"), results());
+	}
+
+	@Test
+	void aDyeIsAnnouncedTwiceButDroppedOnce() {
+		hold = 1200;
+		String wow = "WOW! [MVP+] Steve found a Frostbitten Dye!";
+		String chance = "An unbelievable 1/50,000 (0.002%) chance! (+300 Magic Find)";
+		String line = "Tragically, this item was DELETED by their High Class Archfiend Helmet!";
+		String own = WOMP + "Frostbitten Dye!";
+
+		for (List<String> lines : List.of(List.of(wow, chance, line, own), List.of(wow + "\n" + chance + "\n" + line, own), List.of(own, wow + "\n" + chance + "\n" + line),
+				List.of(own, wow, chance, line), List.of(wow, chance, line), List.of(own), List.of(wow, own))) {
+			drops.clear();
+			now += 60_000;
+			processor.tick(now);
+			lines.forEach(this::chat);
+			later(5000);
+			assertEquals(List.of("frostbitten_dye x1 deleted"), results(), lines.toString());
+		}
+	}
+
+	@Test
+	void theDyeOfAnotherPlayerChangesNothing() {
+		hold = 1200;
+		chat("RARE DROP! Celeste Dye");
+		chat("WOW! Alex found a Frostbitten Dye!");
+		chat("Tragically, this item was DELETED by their High Class Archfiend Helmet!");
+		chat("WOW! Alex found a Frostbitten Dye!\nTragically, this item was DELETED by their High Class Archfiend Helmet!");
+		chat("Alex: " + JACKPOT + "Warden Heart!");
+		later(5000);
+		assertEquals(List.of("celeste_dye x1"), results());
+	}
+
+	@Test
+	void changingIslandDoesNotLoseAHeldDrop() {
+		hold = 1200;
+		chat("VERY RARE DROP!  (Judgement Core)");
+		processor.reset();
+		assertEquals(List.of("judgement_core x1"), results());
+	}
+
+	@Test
+	void aLateMessageOfTheHelmetAddsTheSecondOne() {
+		chat("INSANE DROP!  (Warden Heart)");
+		later(300);
+		chat(JACKPOT + "Warden Heart!");
+		assertEquals(List.of("warden_heart x1", "warden_heart x1"), results());
 	}
 }

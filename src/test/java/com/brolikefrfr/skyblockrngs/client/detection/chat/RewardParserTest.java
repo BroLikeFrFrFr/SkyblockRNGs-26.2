@@ -180,4 +180,31 @@ class RewardParserTest {
 		assertNull(parse(parser, "    Divan's Alloy", 5000), "too long after the title");
 		assertNull(parse(new RewardParser(), "    Shattered Locket", 0), "no title before it");
 	}
+
+	/** The first two are from screenshots of the game, the others from the wiki and from trackers of other mods. */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			&c&lWOMP WOMP! &eYou just &c&lDELETED &ea &9Frostbitten Dye&e!|false|Frostbitten Dye|1
+			&a&lJACKPOT! &eYou just &a&lDOUBLED &ea &5Refined Tungsten&e!|true|Refined Tungsten|1
+			JACKPOT! You Just DOUBLED an End Stone Idol!|true|End Stone Idol|1
+			JACKPOT! Your High Class Archfiend Helmet just DOUBLED a Enchanted Book (Chimera I)!|true|Chimera I|1
+			JACKPOT! You just DOUBLED a Shattered Locket x2!|true|Shattered Locket|2
+			WOMP WOMP! You just DELETED 64x Enchanted Bone!|false|Enchanted Bone|64
+			""")
+	void readsWhatTheHelmetDid(String message, boolean doubled, String name, int amount) {
+		RewardParser parser = new RewardParser();
+		assertNull(parse(parser, message, 0), "it is not a drop message");
+		assertEquals(doubled, parser.roll().doubled());
+		assertEquals(name, parser.roll().reward().name());
+		assertEquals(amount, parser.roll().reward().quantity());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"[MVP+] Alex: JACKPOT! You just DOUBLED a Warden Heart!", "Party > Alex: WOMP WOMP! You just DELETED a Warden Heart!", "JACKPOT! You won 5 coins!",
+			"Miraculously, this item was DOUBLED by their High Class Archfiend Helmet!", "RARE DROP! Warden Heart"})
+	void otherMessagesAreNotAboutTheHelmet(String message) {
+		RewardParser parser = new RewardParser();
+		parse(parser, message, 0);
+		assertNull(parser.roll());
+	}
 }

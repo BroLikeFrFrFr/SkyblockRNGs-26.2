@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.animation.Playback;
@@ -21,6 +21,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Settings;
 import com.brolikefrfr.skyblockrngs.client.config.StyleOptions;
 import com.brolikefrfr.skyblockrngs.client.config.Values;
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
+import com.brolikefrfr.skyblockrngs.client.detection.Helmet;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
@@ -68,6 +69,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			commands(context);
 			detection(context, world);
 			mobs(context, world);
+			helmet(context, world);
 			customSounds(context);
 			performance(context);
 			menu(context);
@@ -363,6 +365,88 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
 	}
 
+	/** The High Class Archfiend Helmet, with a helmet that has its SkyBlock ID and the messages that players see. */
+	private static void helmet(ClientGameTestContext context, TestSingleplayerContext world) {
+		String jackpot = "[{text:\"JACKPOT! \",color:\"green\",bold:true},{text:\"You just \",color:\"yellow\",bold:false},{text:\"DOUBLED \",color:\"green\"},"
+				+ "{text:\"a \",color:\"yellow\",bold:false},{text:\"%s\",color:\"light_purple\",bold:false},{text:\"!\",color:\"yellow\",bold:false}]";
+		String womp = jackpot.replace("JACKPOT", "WOMP WOMP").replace("DOUBLED", "DELETED").replace("green", "red");
+		String heart = "\"INSANE DROP!  (Warden Heart) (+300%% Magic Find)\"".replace("%%", "%");
+		String me = context.computeOnClient(client -> client.getUser().getName());
+		HIDDEN.clear();
+		SHOWN.clear();
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		shot(context, "srng test doubled chimera", "helmet-doubled-test", 1500);
+		shot(context, "srng test deleted warden_heart", "helmet-deleted-test", 600, 1500);
+		check(!read(context, Helmet.INSTANCE::worn), "no helmet yet");
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		RngsScreen menu = openMenu(context);
+		context.runOnClient(client -> menu.open("General"));
+		context.waitTicks(4);
+		point(context, "section " + Settings.HELMET_SECTION);
+		context.takeScreenshot("helmet-setting-off");
+		server(world, "item replace entity @a armor.head with minecraft:player_head[minecraft:custom_data={id:\"HIGH_CLASS_ARCHFIEND_HELMET\"}]");
+		context.waitFor(client -> Helmet.INSTANCE.worn());
+		context.waitTicks(2);
+		context.takeScreenshot("helmet-setting-worn");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+
+		// Without a book in the message or the inventory, the helmet still tells which one it is.
+		int before = read(context, History.INSTANCE::totalDrops);
+		tell(world, "\"RARE DROP! Enchanted Book (+208% Magic Find)\"");
+		tell(world, jackpot.replace("%s", "Chimera I"));
+		context.waitFor(client -> "chimera_1".equals(showing()));
+		check(read(context, () -> QUEUE.current().drop.quantity()) == 2, "a doubled Chimera is two");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("helmet-doubled");
+		clear(context);
+
+		tell(world, "\"  VANGUARD CORPSE LOOT! \"");
+		tell(world, "\"    Shattered Locket x2\"");
+		tell(world, jackpot.replace("%s", "Shattered Locket x2"));
+		context.waitFor(client -> "shattered_locket".equals(showing()));
+		check(read(context, () -> QUEUE.current().drop.quantity()) == 4, "two doubled lockets are four");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("helmet-four");
+		clear(context);
+		check(read(context, History.INSTANCE::totalDrops) == before + 2, "both are in the history");
+		check(has(HIDDEN, "JACKPOT! You just DOUBLED a Chimera I"), "the message of a doubled drop is hidden with the drop message");
+
+		// Deleted drops show nothing until the player wants to see them.
+		tell(world, heart);
+		tell(world, womp.replace("%s", "Warden Heart"));
+		context.waitTicks(40);
+		check(read(context, RngsClientGameTest::showing) == null, "a deleted drop is not shown as one");
+		check(has(SHOWN, "WOMP WOMP! You just DELETED a Warden Heart"), "its message stays");
+		context.runOnClient(client -> Config.get().settings.set(Settings.HELMET_DELETED, true));
+		tell(world, "\"WOW! " + me + " found a Frostbitten Dye!\\nAn unbelievable 1/50,000 chance!\\nTragically, this item was DELETED by their High Class Archfiend Helmet!\"");
+		tell(world, womp.replace("%s", "Frostbitten Dye"));
+		context.waitFor(client -> "frostbitten_dye".equals(showing()));
+		check(read(context, () -> QUEUE.current().drop.deleted()), "it says that it was deleted");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("helmet-deleted");
+		clear(context);
+		context.waitTicks(40);
+		check(read(context, RngsClientGameTest::showing) == null, "two messages about one dye are one drop");
+		check(read(context, History.INSTANCE::totalDrops) == before + 2, "deleted drops are not in the history");
+
+		// A drop that the helmet does not touch.
+		tell(world, heart);
+		context.waitTicks(10);
+		check(read(context, RngsClientGameTest::showing) == null, "it waits for the helmet");
+		context.waitFor(client -> "warden_heart".equals(showing()));
+		check(read(context, () -> QUEUE.current().drop.quantity()) == 1, "and then plays as usual");
+		clear(context);
+		server(world, "item replace entity @a armor.head with minecraft:air");
+		context.waitFor(client -> !Helmet.INSTANCE.worn());
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.HELMET_DELETED);
+			Config.get().settings.unset(Settings.ONLY_SKYBLOCK);
+		});
+	}
+
 	private static void server(TestSingleplayerContext world, String... commands) {
 		for (String line : commands) {
 			world.getServer().runCommand(line);
@@ -480,7 +564,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.waitFor(client -> list.playing() != null && list.playing().drop.key().equals("legendary_ender_dragon"));
 		context.runOnClient(client -> list.playing().seek(1500));
 		context.takeScreenshot("list-playing");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(2);
 		check(read(context, list::playing) == null, "Escape should end the reveal");
 		context.runOnClient(client -> client.gui.setScreen(null));
@@ -546,9 +630,9 @@ public class RngsClientGameTest implements FabricClientGameTest {
 	/** Moves the real mouse to a control and presses it. */
 	private static void click(ClientGameTestContext context, String label) {
 		point(context, label);
-		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 		context.waitTick();
-		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 	}
 
@@ -633,7 +717,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.getInput().typeChars("glow");
 		context.waitTicks(3);
 		context.takeScreenshot("search");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(2);
 		context.runOnClient(client -> menu.open("Animation Studio"));
 		context.runOnClient(client -> Config.get().settings.set(Settings.KEYFRAME_EDITOR, true));
@@ -658,7 +742,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Active preset");
 		context.waitTicks(3);
 		context.takeScreenshot("dropdown");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(2);
 		click(context, "Close");
 		context.waitTicks(2);
@@ -705,7 +789,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Exit fullscreen");
 		check(!read(context, menu::fullscreen), "the X should close the large preview");
 		click(context, "Fullscreen preview");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		context.waitTicks(2);
 		check(!read(context, menu::fullscreen) && context.computeOnClient(client -> client.gui.screen()) == menu, "Escape should go back to the menu");
 	}
@@ -717,15 +801,15 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Grid off");
 		context.takeScreenshot("hud-editor");
 		point(context, "part Item");
-		context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 		context.waitTick();
 		context.getInput().moveCursor(300, 150);
 		context.waitTicks(2);
-		context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 		context.waitTicks(2);
 		float x = read(context, () -> Config.get().style.num(StyleOptions.POS_X));
 		check(x > 0.1 && x < 0.22, "dragging should move the item, but it is at " + x);
-		context.getInput().pressKey(InputConstants.KEY_LEFT);
+		context.getInput().pressKey(GLFW.GLFW_KEY_LEFT);
 		context.waitTick();
 		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) < x, "the arrow keys should move it back a little");
 		context.takeScreenshot("hud-editor-moved");

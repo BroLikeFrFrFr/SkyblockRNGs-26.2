@@ -54,10 +54,10 @@ final class Handlers {
 		}
 	}
 
-	/** "WOW! Player found a Celeste Dye!" is sent to everyone, so the name has to match. */
+	/** "WOW! Player found a Celeste Dye!" is sent to everyone, so the name has to match. More lines may follow in the same message. */
 	private static final class Dyes implements RewardHandler {
 		private static final Pattern PATTERN = Pattern.compile(
-				"^\\s*(?<title>(?:SUPER )?WOW!)\\s+" + RANK + "(?<player>\\w{1,16}) (?<how>found|lootshared) an? (?<item>.+? Dye)!.*$");
+				"(?s)^\\s*(?<title>(?:SUPER )?WOW!)\\s+" + RANK + "(?<player>\\w{1,16}) (?<how>found|lootshared) an? (?<item>.+? Dye)!.*$");
 
 		@Override
 		public Reward read(ChatMessage message) {

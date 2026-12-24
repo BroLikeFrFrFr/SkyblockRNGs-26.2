@@ -1,10 +1,11 @@
 # SkyblockRNGs
 
-A client-side Fabric mod for Minecraft 26.3 and 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
+A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
 - 168 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
 - Shows the chance of the drop on the animation, with your Magic Find when the drop message says it.
 - Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
+- Works with the High Class Archfiend Helmet: a doubled drop shows how many you got, and a deleted one can say so. See [Settings](#settings).
 - Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
 - Everything can be changed: timing, movement, effects, text, sounds and position, for all drops, for one source or for one item.
 - Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves, sends messages or changes what is sent to the server, and it collects nothing.
@@ -13,14 +14,16 @@ Feel free to share the mod if you enjoy it but i am personally not promoting it 
 
 ## Install
 
-You need Minecraft 26.3 or 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for the same version. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a settings button.
+For Minecraft 26.3, go to [SkyblockRNGs-26.3](https://github.com/BroLikeFrFrFr/SkyblockRNGs-26.3).
+
+You need Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) for the same version. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds a settings button.
 
 In Prism Launcher:
 
-1. Choose **Add Instance**, pick version **26.3** or **26.2** and the mod loader **Fabric**, and press **OK**.
+1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.0+26.3.jar`, or `SkyblockRNGs-1.0.0+26.2.jar` for 26.2.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.0-helmet+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
@@ -37,6 +40,7 @@ In Prism Launcher:
 | `/srng test blaze`, `diana`, `mining`, `fishing`, ... | Previews the drops of one source |
 | `/srng test stop`, `pause`, `resume`, `skip`, `previous`, `restart` | Controls a list |
 | `/srng test lootshare <item>`, `meter <item>` | Previews a loot share or RNG Meter drop |
+| `/srng test doubled <item>`, `deleted <item>` | Previews what the High Class Archfiend Helmet does |
 | `/srng test preset <name>`, `sound <id>` | Previews a preset or a sound |
 | `/srng enable`, `disable`, `favourite`, `unfavourite <item>` | Changes one item |
 | `/srng list`, `list dyes`, `list enabled`, `list disabled` | Lists items |
@@ -63,6 +67,8 @@ Which drops you see is decided in this order:
 6. Then the mode and the rules on the Filters page apply. Items with a base chance of 5% or more, and items that are crafted or bought, never play an animation.
 
 A Fossil Dye waits until you close the Fossil Excavator, so the menu does not cover it.
+
+The mod sees by itself when you wear the High Class Archfiend Helmet. A drop that it doubles plays with the number you got on the item, for example 2, or 4 for two doubled Shattered Lockets. A drop that it deletes plays nothing, unless you turn on **Show deleted drops** on the General page. Then it says DELETED.
 
 A setting for one item wins over its source, which wins over the setting for all drops, which wins over the preset. The arrow next to a setting removes your change again.
 

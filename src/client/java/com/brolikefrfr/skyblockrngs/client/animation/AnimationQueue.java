@@ -50,7 +50,7 @@ public final class AnimationQueue {
 			for (int i = 0; i < waiting.size(); i++) {
 				Drop other = waiting.get(i);
 
-				if (other.key().equals(drop.key()) && other.lootshare() == drop.lootshare()) {
+				if (other.key().equals(drop.key()) && other.lootshare() == drop.lootshare() && other.deleted() == drop.deleted()) {
 					waiting.set(i, other.withQuantity(other.quantity() + drop.quantity()));
 					return;
 				}

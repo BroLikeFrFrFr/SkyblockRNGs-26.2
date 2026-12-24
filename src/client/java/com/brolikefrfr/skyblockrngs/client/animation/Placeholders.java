@@ -49,6 +49,10 @@ public final class Placeholders {
 			case "drop" -> drop.title();
 			case "category" -> drop.item() == null ? null : drop.item().category().name();
 			case "price", "price_full" -> {
+				if (drop.deleted()) {
+					yield null;
+				}
+
 				Double price = Prices.INSTANCE.total(drop);
 				yield price == null ? showUnknown ? "Unknown" : null : Prices.format(price, key.equals("price_full") || Config.get().settings.on(Settings.PRICE_FULL));
 			}

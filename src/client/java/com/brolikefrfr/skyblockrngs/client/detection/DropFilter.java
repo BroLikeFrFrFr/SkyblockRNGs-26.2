@@ -31,6 +31,10 @@ public final class DropFilter {
 			return "the mod is turned off";
 		}
 
+		if (drop.deleted() && !drop.test() && !s.on(Settings.HELMET_DELETED)) {
+			return "deleted by the helmet";
+		}
+
 		if (item != null && !item.listed()) {
 			return "a common item";
 		}

@@ -90,7 +90,7 @@ final class RewardText {
 				message.plain().contains("RNG Meter"));
 	}
 
-	private static int number(String digits) {
+	static int number(String digits) {
 		try {
 			return Math.max(1, Integer.parseInt(digits.replace(",", "")));
 		} catch (NumberFormatException e) {

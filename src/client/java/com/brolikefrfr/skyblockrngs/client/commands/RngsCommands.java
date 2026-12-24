@@ -60,7 +60,7 @@ public final class RngsCommands {
 			"/srng test <item> - preview one drop",
 			"/srng test random [dye|slayer] - preview a random drop", "/srng test all|enabled|favourites|dyes|slayer|<category>|pets|books - preview a list",
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
-			"/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
+			"/srng test doubled|deleted <item> - preview what the High Class Archfiend Helmet does", "/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
 			"/srng list [dyes|enabled|disabled]", "/srng preset list|apply <name>|save <name>", "/srng editor - move everything around on the screen",
 			"/srng toggle|reload|history|stats|debug|version");
 
@@ -138,6 +138,8 @@ public final class RngsCommands {
 		test.then(control("restart", run::restart));
 		test.then(literal("lootshare").then(item(i -> preview(Drop.test(i).withLootshare()))));
 		test.then(literal("meter").then(item(i -> preview(Drop.test(i).withMeter()))));
+		test.then(literal("doubled").then(item(i -> preview(Drop.test(i).withQuantity(2)))));
+		test.then(literal("deleted").then(item(i -> preview(Drop.test(i).asDeleted()))));
 		test.then(literal("preset").then(presetName(name -> {
 			AnimationQueue.INSTANCE.preview(Drop.test(Registry.find("warden_heart")), Presets.values(name));
 			return null;
@@ -276,21 +278,23 @@ public final class RngsCommands {
 	/** Runs the real chat reader on a typed message. The result is a preview and is never counted. */
 	private static int simulate(CommandContext<FabricClientCommandSource> c) {
 		String text = StringArgumentType.getString(c, "message").replaceAll("&([0-9a-fk-or])", "\u00A7$1");
-		Reward reward = new RewardParser().parse(ChatMessage.of(Component.literal(text), Minecraft.getInstance().getUser().getName(), Util.getMillis()));
+		RewardParser parser = new RewardParser();
+		Reward reward = parser.parse(ChatMessage.of(Component.literal(text), Minecraft.getInstance().getUser().getName(), Util.getMillis()));
 
-		if (reward == null) {
+		boolean helmet = reward == null && parser.roll() != null && parser.roll().reward() != null;
+
+		if (reward == null && !helmet) {
 			return fail(c, "This message is not a drop for you.");
 		}
 
-		Drop d = reward.toDrop(reward.item());
+		Drop d = helmet ? parser.roll().drop() : reward.toDrop(reward.item());
 		String reason = DropFilter.reject(d, Config.get(), Prices.INSTANCE.worth(d));
 
 		if (reason != null) {
 			return fail(c, d.name() + " would be hidden: " + reason + ".");
 		}
 
-		return say(c, preview(new Drop(d.item(), d.name(), d.nameColor(), d.title(), d.titleColor(), d.dropClass(), d.quantity(), d.magicFind(), d.origin(),
-				d.lootshare(), d.meter(), d.helped(), d.stack(), "TEST")));
+		return say(c, preview(d.withLabel("TEST")));
 	}
 
 	private static int open(Supplier<net.minecraft.client.gui.screens.Screen> screen) {

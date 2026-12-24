@@ -18,6 +18,12 @@ public final class Settings {
 	public static final Option QUICK_LENGTH = SET.num("quick.length", "Their length (ms)", 2500, 500, 10000, 50, "How long the whole reveal of a smaller drop takes.");
 	public static final Option QUICK_BELOW = SET.num("quick.below", "Smaller means below", 50_000_000, 0, 1_000_000_000, 1_000_000, "In coins.");
 
+	public static final String HELMET_SECTION = "High Class Archfiend Helmet";
+	public static final Option HELMET = general(HELMET_SECTION).toggle("helmet.enabled", "Detect the helmet", true,
+			"Sees when you wear the helmet. A drop that it doubles shows how many you got, and one that it deletes is not shown as yours.");
+	public static final Option HELMET_DELETED = SET.toggle("helmet.deleted", "Show deleted drops", false,
+			"Also plays an animation that says DELETED when the helmet deletes a drop. Deleted drops are never added to your history.");
+
 	public static final Option QUEUE_DELAY = general("Queue").num("queue.delay", "Gap between drops (ms)", 250, 0, 5000, 50, "Pause between two waiting reveals.");
 	public static final Option QUEUE_LENGTH = SET.num("queue.length", "Queue length", 12, 1, 50, 1, "Extra drops are still added to the history.");
 	public static final Option QUEUE_GROUP = SET.toggle("queue.group", "Group identical drops", true, "Shows waiting identical drops once, as \"Chimera I x2\".");

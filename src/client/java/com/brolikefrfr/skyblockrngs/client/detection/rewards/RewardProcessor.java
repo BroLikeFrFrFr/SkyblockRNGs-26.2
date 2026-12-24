@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.detection.inventory.InventoryTracker;
@@ -19,38 +20,84 @@ import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
  * <p>The same reward is often announced in several ways, for example by a drop message, a server-wide
  * announcement and the item itself. Those are merged. Two messages of the same kind are two real drops, so there
  * is no general cooldown.
+ *
+ * <p>The High Class Archfiend Helmet doubles or deletes a drop, and says so in a message after the drop message. So a
+ * drop is held for a moment until that message had time to arrive.
  */
 public final class RewardProcessor {
 	private static final long MERGE_TIME = 3000;
 
 	private static final class Announced {
-		final String key;
+		final Drop drop;
 		final long time;
 		final Set<Drop.Origin> origins;
 		int itemsLeft;
+		/** What the helmet did was read from the player's own message, or from the announcement of a dye. */
+		boolean rolled;
+		boolean rolledInAnnouncement;
 
 		Announced(Drop drop, long time) {
-			key = drop.key();
+			this.drop = drop;
 			this.time = time;
 			origins = EnumSet.of(drop.origin());
 			itemsLeft = drop.quantity();
 		}
 	}
 
-	private record Waiting(Reward reward, long until) {
+	private static final class Waiting {
+		final Reward reward;
+		final long since;
+		final long until;
+		/** The helmet already doubled this book, whichever it is. */
+		boolean doubled;
+
+		Waiting(Reward reward, long since, long until) {
+			this.reward = reward;
+			this.since = since;
+			this.until = until;
+		}
+	}
+
+	/** A drop that waits for the helmet. Of several items at once, each may be doubled or deleted. */
+	private static final class Held {
+		final Announced from;
+		final long until;
+		int open;
+		int kept;
+		int deleted;
+		HelmetRoll deletion;
+
+		Held(Announced from, long until) {
+			this.from = from;
+			this.until = until;
+			open = from.drop.quantity();
+		}
 	}
 
 	private final InventoryTracker inventory;
 	private final Consumer<Drop> output;
+	private final Consumer<Drop> expected;
+	private final LongSupplier hold;
 	private final List<Announced> announced = new ArrayList<>();
 	private final List<Waiting> waiting = new ArrayList<>();
+	private final List<Held> held = new ArrayList<>();
 
-	public RewardProcessor(InventoryTracker inventory, Consumer<Drop> output) {
+	/**
+	 * @param expected gets a drop as soon as it is known, when it still waits for the helmet
+	 * @param hold     how long drops wait for the helmet, in milliseconds
+	 */
+	public RewardProcessor(InventoryTracker inventory, Consumer<Drop> output, Consumer<Drop> expected, LongSupplier hold) {
 		this.inventory = inventory;
 		this.output = output;
+		this.expected = expected;
+		this.hold = hold;
 	}
 
+	/** Forgets everything. Drops that only waited for the helmet are still reported. */
 	public void reset() {
+		List<Held> last = List.copyOf(held);
+		held.clear();
+		last.forEach(this::finish);
 		announced.clear();
 		waiting.clear();
 	}
@@ -60,9 +107,9 @@ public final class RewardProcessor {
 			InventoryTracker.Gain gain = inventory.takeBook(now, window);
 
 			if (gain != null) {
-				identified(reward, gain, now);
+				report(identify(reward, gain), now, now);
 			} else {
-				waiting.add(new Waiting(reward, now + window));
+				waiting.add(new Waiting(reward, now, now + window));
 			}
 
 			return;
@@ -79,14 +126,159 @@ public final class RewardProcessor {
 			}
 		}
 
-		report(drop, now);
+		report(drop, now, now);
+	}
+
+	/** Changes the drop that the helmet message is about. Without such a drop the message itself is one. */
+	public void onRoll(HelmetRoll roll, long now, long window, boolean identifyBooks) {
+		if (applyToHeld(roll) || applyToBook(roll, now) || repeated(roll, now) || applyLate(roll, now) || roll.reward() == null) {
+			return;
+		}
+
+		if (roll.reward().isUnnamedBook() && identifyBooks && roll.doubled()) {
+			// Which book it is shows when it arrives.
+			Waiting book = new Waiting(roll.reward(), now, now + window);
+			book.doubled = true;
+			waiting.add(book);
+			return;
+		}
+
+		rolled(roll.drop(), roll, now);
+	}
+
+	private boolean applyToHeld(HelmetRoll roll) {
+		List<Held> matching = held.stream().filter(h -> roll.matches(h.from.drop)).toList();
+
+		if (matching.isEmpty()) {
+			return false;
+		}
+
+		// Two of the same item can be one message for two, or one message each.
+		int left = roll.reward() == null ? matching.getFirst().open : roll.reward().quantity();
+
+		for (int i = 0; i < matching.size() && left > 0; i++) {
+			Held h = matching.get(i);
+			int amount = Math.min(h.open, left);
+			h.open -= amount;
+			left -= amount;
+
+			if (i == matching.size() - 1) {
+				// The helmet knows better how many there were.
+				amount += left;
+			}
+
+			if (roll.doubled()) {
+				h.kept += 2 * amount;
+			} else {
+				h.deleted += amount;
+				h.deletion = roll;
+			}
+
+			mark(h.from, roll);
+
+			if (h.open == 0) {
+				held.remove(h);
+				finish(h);
+			}
+		}
+
+		return true;
+	}
+
+	/** The drop message does not name a book, but the message of the helmet may. */
+	private boolean applyToBook(HelmetRoll roll, long now) {
+		if (roll.reward() == null || waiting.isEmpty()) {
+			return false;
+		}
+
+		RngItem item = roll.reward().item();
+		boolean unnamed = roll.reward().isUnnamedBook();
+		Waiting book = waiting.stream().filter(w -> !w.doubled).findFirst().orElse(null);
+
+		if (book == null || !unnamed && (item == null || item.kind() != RngItem.Kind.BOOK)) {
+			return false;
+		}
+
+		if (unnamed && roll.doubled()) {
+			book.doubled = true;
+			return true;
+		}
+
+		waiting.remove(book);
+		Drop drop = book.reward.toDrop(null);
+		rolled(roll.apply(unnamed ? drop : drop.identified(item, null), roll.reward().quantity()), roll, now);
+		return true;
+	}
+
+	/** A dye is announced to everyone and to its owner. The second message tells nothing new. */
+	private boolean repeated(HelmetRoll roll, long now) {
+		for (Announced a : announced) {
+			boolean here = roll.reward() == null ? a.rolledInAnnouncement : a.rolled;
+			boolean other = roll.reward() == null ? a.rolled : a.rolledInAnnouncement;
+
+			if (other && !here && roll.matches(a.drop) && now - a.time <= MERGE_TIME) {
+				mark(a, roll);
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** The drop did not wait long enough and was already shown, so only the change is reported. */
+	private boolean applyLate(HelmetRoll roll, long now) {
+		for (Announced a : announced) {
+			if (!a.rolled && !a.rolledInAnnouncement && roll.matches(a.drop) && now - a.time <= MERGE_TIME) {
+				mark(a, roll);
+
+				if (!roll.doubled()) {
+					output.accept(a.drop.asDeleted());
+				} else if (a.drop.origin() != Drop.Origin.INVENTORY) {
+					// The inventory already showed both.
+					a.itemsLeft += a.drop.quantity();
+					output.accept(a.drop);
+				}
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private void rolled(Drop drop, HelmetRoll roll, long now) {
+		Announced a = new Announced(drop, now);
+		mark(a, roll);
+		announced.add(a);
+		output.accept(drop);
+	}
+
+	private static void mark(Announced a, HelmetRoll roll) {
+		if (roll.reward() == null) {
+			a.rolledInAnnouncement = true;
+		} else {
+			a.rolled = true;
+		}
+	}
+
+	private void finish(Held h) {
+		int amount = h.kept + h.open;
+		h.from.itemsLeft = amount;
+
+		if (amount > 0) {
+			output.accept(h.from.drop.withQuantity(amount));
+		}
+
+		if (h.deleted > 0) {
+			output.accept(h.deletion.apply(h.from.drop, h.deleted));
+		}
 	}
 
 	/** @param unannounced also report listed items that arrived without any message */
 	public void onGains(Deque<InventoryTracker.Gain> gains, long now, boolean unannounced) {
 		for (InventoryTracker.Gain gain : gains) {
 			if (!waiting.isEmpty() && !gain.menu() && InventoryTracker.isBook(gain.id()) && inventory.take(gain.id(), now, MERGE_TIME) != null) {
-				identified(waiting.removeFirst().reward, gain, now);
+				arrived(waiting.removeFirst(), gain, now);
 				continue;
 			}
 
@@ -95,33 +287,55 @@ public final class RewardProcessor {
 			if (item != null && !gain.menu() && !explained(item, gain.count(), now) && unannounced) {
 				Drop drop = new Drop(item, item.name(), item.rarityColor(), "NEW ITEM!", item.rarityColor(), null, gain.count(), null,
 						Drop.Origin.INVENTORY, false, false, null, gain.stack(), null);
-				report(drop, now);
+				report(drop, now, now);
 			}
 		}
 	}
 
-	/** Gives up on books that never arrived. They are reported without knowing which book it was. */
+	/**
+	 * Gives up on books that never arrived, which are reported without knowing which book it was, and on drops that the
+	 * helmet did not touch.
+	 */
 	public void tick(long now) {
 		for (Iterator<Waiting> it = waiting.iterator(); it.hasNext();) {
 			Waiting next = it.next();
 
 			if (now > next.until) {
 				it.remove();
-				report(next.reward.toDrop(null), now);
+				arrived(next, null, now);
+			}
+		}
+
+		for (Held h : List.copyOf(held)) {
+			if (now >= h.until) {
+				held.remove(h);
+				finish(h);
 			}
 		}
 
 		announced.removeIf(a -> now - a.time > MERGE_TIME * 4);
 	}
 
-	private void identified(Reward reward, InventoryTracker.Gain gain, long now) {
-		report(reward.toDrop(null).identified(Registry.bySkyblockId(gain.id()), gain.stack()), now);
+	/** @param gain null when it never came */
+	private void arrived(Waiting book, InventoryTracker.Gain gain, long now) {
+		Drop drop = gain == null ? book.reward.toDrop(null) : identify(book.reward, gain);
+
+		if (book.doubled) {
+			HelmetRoll roll = new HelmetRoll(true, book.reward);
+			rolled(roll.apply(drop, drop.quantity()), roll, now);
+		} else {
+			report(drop, now, book.since);
+		}
+	}
+
+	private static Drop identify(Reward reward, InventoryTracker.Gain gain) {
+		return reward.toDrop(null).identified(Registry.bySkyblockId(gain.id()), gain.stack());
 	}
 
 	/** Whether a message already told about these items. */
 	private boolean explained(RngItem item, int count, long now) {
 		for (Announced a : announced) {
-			if (a.key.equals(item.id()) && a.itemsLeft > 0 && now - a.time <= MERGE_TIME * 4) {
+			if (a.drop.key().equals(item.id()) && a.itemsLeft > 0 && now - a.time <= MERGE_TIME * 4) {
 				a.itemsLeft -= count;
 				return true;
 			}
@@ -130,14 +344,24 @@ public final class RewardProcessor {
 		return false;
 	}
 
-	private void report(Drop drop, long now) {
+	/** @param since when the message came that the helmet's message follows */
+	private void report(Drop drop, long now, long since) {
 		for (Announced a : announced) {
-			if (a.key.equals(drop.key()) && now - a.time <= MERGE_TIME && a.origins.add(drop.origin())) {
+			if (a.drop.key().equals(drop.key()) && now - a.time <= MERGE_TIME && a.origins.add(drop.origin())) {
 				return;
 			}
 		}
 
-		announced.add(new Announced(drop, now));
-		output.accept(drop);
+		Announced a = new Announced(drop, now);
+		announced.add(a);
+		long until = since + hold.getAsLong();
+
+		// What is in the inventory is what the helmet left.
+		if (until <= now || drop.origin() == Drop.Origin.INVENTORY) {
+			output.accept(drop);
+		} else {
+			held.add(new Held(a, until));
+			expected.accept(drop);
+		}
 	}
 }

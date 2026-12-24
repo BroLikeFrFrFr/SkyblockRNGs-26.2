@@ -19,9 +19,12 @@ import com.brolikefrfr.skyblockrngs.client.rendering.particles.Particles;
 import com.brolikefrfr.skyblockrngs.client.rendering.text.TextLine;
 import com.brolikefrfr.skyblockrngs.client.util.Colors;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** One run of the reveal: a drop, its style and a clock. */
@@ -138,6 +141,7 @@ public final class Playback {
 		graphics.nextStratum();
 		float half = size * Math.max(1, motion.maxScale()) * 0.95f;
 		ItemRenderer.draw(graphics, icon, x, y, half, shown * fill(icon), POSE.rotX, POSE.rotY, POSE.rotZ, opacity);
+		mark(graphics, minecraft.font, x, y, shown, opacity);
 		graphics.nextStratum();
 		Particles.draw(graphics, style, settings, time, x, y, unit, size, particles,
 				style.str(StyleOptions.PARTICLE_SOURCE).equals("Rainbow"), opacity, seed);
@@ -152,6 +156,44 @@ public final class Playback {
 			line.draw(graphics, minecraft.font, textX, textY, unit, pixel, time, motion.exitStart(), motion.disappear, style.num(StyleOptions.GROUP_OPACITY),
 					POSE.scale, POSE.opacity, width * 0.94f);
 		}
+	}
+
+	/** The amount in the corner of the item, like in an inventory, or what the helmet did. */
+	private void mark(GuiGraphicsExtractor graphics, Font font, float x, float y, float shown, float opacity) {
+		if (!drop.deleted() && drop.quantity() < 2 || opacity < 0.02f || shown < 1) {
+			return;
+		}
+
+		String text = drop.deleted() ? "DELETED" : String.valueOf(drop.quantity());
+		Component label = Component.literal(text).withStyle(ChatFormatting.BOLD);
+		int width = font.width(label) - 1;
+		// An item is 16 pixels wide in an inventory, a letter is 7 high.
+		float letter = drop.deleted() ? shown * 1.15f / width : Math.min(shown * 0.36f / 7, shown * 0.8f / width);
+		graphics.nextStratum();
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+
+		if (drop.deleted()) {
+			graphics.pose().rotate(-0.25f);
+			graphics.pose().scale(letter, letter);
+			graphics.pose().translate(-width / 2f, -3.5f);
+		} else {
+			graphics.pose().translate(shown * 0.52f, shown * 0.52f);
+			graphics.pose().scale(letter, letter);
+			graphics.pose().translate(-width, -7);
+		}
+
+		for (int side = 0; side < 9; side++) {
+			// The middle is drawn last, on top of its edge.
+			int dx = side == 8 ? 0 : (side < 4 ? side : side + 1) % 3 - 1;
+			int dy = side == 8 ? 0 : (side < 4 ? side : side + 1) / 3 - 1;
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(dx * 0.8f, dy * 0.8f);
+			graphics.text(font, label, 0, 0, Colors.fade(side < 8 ? 0xFF101014 : drop.deleted() ? 0xFFFF5555 : 0xFFFFFFFF, opacity), false);
+			graphics.pose().popMatrix();
+		}
+
+		graphics.pose().popMatrix();
 	}
 
 	/** Heads only fill half of an item's space, so they are enlarged to match flat items. */

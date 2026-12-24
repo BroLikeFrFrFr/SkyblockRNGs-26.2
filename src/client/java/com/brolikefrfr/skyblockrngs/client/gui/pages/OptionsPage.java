@@ -13,6 +13,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Option;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
 import com.brolikefrfr.skyblockrngs.client.config.StyleOptions;
 import com.brolikefrfr.skyblockrngs.client.detection.DropFilter;
+import com.brolikefrfr.skyblockrngs.client.detection.Helmet;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
@@ -24,6 +25,7 @@ import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.Category;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.sound.Sounds;
+import com.brolikefrfr.skyblockrngs.client.util.Shapes;
 
 /** A page made from option definitions: sections that fold, with rarely needed options hidden at first. */
 public final class OptionsPage extends Page {
@@ -85,7 +87,8 @@ public final class OptionsPage extends Page {
 		List<Option> shown = fold ? List.of() : options.stream().filter(o -> (!o.advanced || more || name.equals("Keyframes")) && o != StyleOptions.KEYFRAME_DATA).toList();
 		boolean hasMore = !fold && !name.equals("Keyframes") && options.stream().anyMatch(o -> o.advanced);
 		int extra = name.equals("Keyframes") && !fold && screen.scope().resolved().on(StyleOptions.KEYFRAMES) ? KeyframeEditor.HEIGHT : 0;
-		int height = 18 + shown.size() * OptionRow.HEIGHT + (hasMore ? 14 : 0) + extra + (fold ? 0 : 3);
+		int status = name.equals(Settings.HELMET_SECTION) && !fold ? OptionRow.HEIGHT : 0;
+		int height = 18 + status + shown.size() * OptionRow.HEIGHT + (hasMore ? 14 : 0) + extra + (fold ? 0 : 3);
 		ui.card(x, y, w, height);
 		ui.text((fold ? "\u25B8 " : "\u25BE ") + name, x + 6, y + 5, Theme.ACCENT);
 		ui.mark("section " + name, x, y, w, 17);
@@ -95,6 +98,19 @@ public final class OptionsPage extends Page {
 		}
 
 		int at = y + 18;
+
+		if (status > 0) {
+			boolean worn = Helmet.INSTANCE.worn();
+			ui.text("Wearing it right now", x + 8, at + 6, w - 40, 0xFFD0D0DC);
+			ui.tip(x, at, w, OptionRow.HEIGHT, "Ticks itself while the helmet is on your head.");
+			Shapes.panel(ui.g, x + w - 38, at + 4, 12, 12, 3, Theme.FIELD, worn ? Theme.SUCCESS : Theme.BORDER);
+
+			if (worn) {
+				ui.centered("\u2714", x + w - 38, at + 6, 12, Theme.SUCCESS);
+			}
+
+			at += status;
+		}
 
 		for (Option option : shown) {
 			screen.row(option, x + 2, at, w - 4);

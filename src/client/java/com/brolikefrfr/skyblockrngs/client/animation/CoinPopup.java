@@ -31,10 +31,10 @@ public final class CoinPopup {
 		this.length = length;
 	}
 
-	/** @return null when it is turned off or the value is not known */
+	/** @return null when it is turned off, the value is not known or the player did not get the drop */
 	public static CoinPopup after(Playback playback, boolean more) {
 		Values settings = Config.get().settings;
-		String text = settings.on(Settings.COINS) ? Placeholders.fill("{price} coins", playback.drop, "") : null;
+		String text = settings.on(Settings.COINS) && !playback.drop.deleted() ? Placeholders.fill("{price} coins", playback.drop, "") : null;
 		float length = settings.num(Settings.COINS_TIME);
 		return text == null ? null : new CoinPopup(playback.drop, playback.style, text, more ? Math.min(SHORT, length) : length);
 	}

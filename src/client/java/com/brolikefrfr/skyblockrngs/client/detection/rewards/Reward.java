@@ -15,6 +15,10 @@ public record Reward(String name, int nameColor, String title, int titleColor, D
 		return name.equalsIgnoreCase(UNNAMED_BOOK);
 	}
 
+	public Reward withQuantity(int amount) {
+		return new Reward(name, nameColor, title, titleColor, dropClass, amount, magicFind, origin, lootshare, helped, meter);
+	}
+
 	public RngItem item() {
 		RngItem item = Registry.byName(name, nameColor, origin == Drop.Origin.PET);
 		return item != null || origin == Drop.Origin.PET ? item : Registry.byName(name, nameColor, true);

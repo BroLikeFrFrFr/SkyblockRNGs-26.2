@@ -196,4 +196,13 @@ class DropFilterTest {
 		assertTrue(SkyBlock.isSkyBlockTitle("\u00A7e\u00A7lSKYBLOCK CO-OP"));
 		assertFalse(SkyBlock.isSkyBlockTitle("BED WARS"));
 	}
+
+	@Test
+	void deletedDropsAreOffUntilThePlayerWantsThem() {
+		Drop deleted = drop("judgement_core").withLabel(null).asDeleted();
+		assertNotNull(reject(deleted));
+		assertNull(reject(deleted.withLabel("TEST")), "previews always work");
+		config.settings.set(Settings.HELMET_DELETED, true);
+		assertNull(reject(deleted));
+	}
 }
