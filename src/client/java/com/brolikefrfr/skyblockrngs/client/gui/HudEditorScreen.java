@@ -110,7 +110,7 @@ public final class HudEditorScreen extends Screen {
 		virtualW = width / k;
 		virtualH = height / k;
 		Values style = scope.resolved();
-		Drop sample = PreviewPane.sample(item);
+		Drop sample = Calculator.get().preview(item, true);
 		playback = new Playback(sample.withLootshare(), style.flatten(), 42);
 		playback.seek(playback.motion.appear + playback.motion.impact + playback.motion.display * 0.6f);
 		ui.begin(graphics, (int) (mouseX / k), (int) (mouseY / k), (int) virtualW, (int) virtualH);

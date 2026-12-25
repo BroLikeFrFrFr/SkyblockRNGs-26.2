@@ -21,6 +21,11 @@ final class RewardText {
 	private RewardText() {
 	}
 
+	/** The Magic Find at the end of a line, or null. */
+	static String magicFind(String text) {
+		return text.lines().map(MAGIC_FIND::matcher).filter(Matcher::find).map(m -> m.group("value")).findFirst().orElse(null);
+	}
+
 	/** @param start index of the first character in the original message, for the colour */
 	static Reward read(ChatMessage message, int start, String body, String title, DropClass dropClass, Drop.Origin origin) {
 		String magicFind = null;
@@ -87,7 +92,7 @@ final class RewardText {
 
 		int first = message.plain().length() - message.plain().stripLeading().length();
 		return new Reward(name, message.text().colorAt(at), title, message.text().colorAt(first), dropClass, amount, magicFind, origin, false, null,
-				message.plain().contains("RNG Meter"));
+				message.plain().contains("RNG Meter"), title + "\n" + message.plain());
 	}
 
 	static int number(String digits) {

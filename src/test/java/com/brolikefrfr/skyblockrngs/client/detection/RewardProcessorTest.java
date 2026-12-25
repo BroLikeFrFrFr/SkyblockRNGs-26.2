@@ -27,7 +27,7 @@ class RewardProcessorTest {
 	private final List<Drop> drops = new ArrayList<>();
 	private final List<Drop> expected = new ArrayList<>();
 	private long hold;
-	private final RewardProcessor processor = new RewardProcessor(inventory, drops::add, expected::add, () -> hold);
+	private final RewardProcessor processor = new RewardProcessor(inventory, drops::add, expected::add, drop -> hold);
 	private final RewardParser parser = new RewardParser();
 	private final Map<String, Integer> items = new HashMap<>();
 	private long now = 10_000;

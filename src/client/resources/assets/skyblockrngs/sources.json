@@ -1,0 +1,696 @@
+{
+	"high_class_archfiend_dice": [
+		{"chance": 0.25, "mobs": ["Inferno Demonlord IV"]}
+	],
+	"wilsons_engineering_plans": [
+		{"chance": 0.1, "mobs": ["Inferno Demonlord IV"]}
+	],
+	"subzero_inverter": [
+		{"chance": 0.1, "mobs": ["Inferno Demonlord IV"]}
+	],
+	"sharpness_7": [
+		{"chance": 0.05, "mobs": ["Inferno Demonlord IV"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"vicious_3": [
+		{"chance": 2, "mobs": ["Barbarian Duke X"]}
+	],
+	"counter_strike_5": [
+		{"chance": 0.5, "mobs": ["Mage Outlaw"]}
+	],
+	"chimera_1": [
+		{"chance": 2.5, "mobs": ["Empyrean Minos Inquisitor"]},
+		{"chance": 2, "mobs": ["Exalted Minos Inquisitor"]}
+	],
+	"manti_core": [
+		{"chance": 0.75, "mobs": ["Empyrean Manticore"]}
+	],
+	"shimmering_wool": [
+		{"chance": 0.75, "mobs": ["Empyrean King Minos"]}
+	],
+	"minos_relic": [
+		{"chance": 0.15, "mobs": ["Empyrean Minos Champion"]},
+		{"chance": 0.1, "mobs": ["Exalted Minos Champion"]},
+		{"chance": 0.05, "mobs": ["Venerable Minos Champion"]}
+	],
+	"daedalus_stick": [
+		{"chance": 0.4, "mobs": ["Empyrean Minotaur"]},
+		{"chance": 0.35, "mobs": ["Exalted Minotaur"]},
+		{"chance": 0.3, "mobs": ["Venerable Minotaur"]}
+	],
+	"myth_the_fish": [
+		{"chance": 0.01, "from": "Treasure from Griffin Burrows"}
+	],
+	"fateful_stinger": [
+		{"chance": 1.5, "mobs": ["Empyrean Manticore"]}
+	],
+	"looting_7": [
+		{"chance": 0.5, "mobs": ["Empyrean Sphinx", "Exalted Sphinx"]}
+	],
+	"braided_griffin_feather": [
+		{"chance": 0.03, "from": "Treasure from Griffin Burrows with a Deific Spade"}
+	],
+	"legendary_ender_dragon": [
+		{"chance": 0.2, "from": "Any Ender Dragon with 8 of your Summoning Eyes", "when": "8 EYES", "stat": "Magic Find"},
+		{"chance": 0.175, "from": "Any Ender Dragon with 7 of your Summoning Eyes", "when": "7 EYES", "stat": "Magic Find"},
+		{"chance": 0.15, "from": "Any Ender Dragon with 6 of your Summoning Eyes", "when": "6 EYES", "stat": "Magic Find"},
+		{"chance": 0.125, "from": "Any Ender Dragon with 5 of your Summoning Eyes", "when": "5 EYES", "stat": "Magic Find"},
+		{"chance": 0.1, "from": "Any Ender Dragon with 4 of your Summoning Eyes", "when": "4 EYES", "stat": "Magic Find"},
+		{"chance": 0.075, "from": "Any Ender Dragon with 3 of your Summoning Eyes", "when": "3 EYES", "stat": "Magic Find"},
+		{"chance": 0.05, "from": "Any Ender Dragon with 2 of your Summoning Eyes", "when": "2 EYES", "stat": "Magic Find"},
+		{"chance": 0.025, "from": "Any Ender Dragon with 1 of your Summoning Eyes", "when": "1 EYES", "stat": "Magic Find"}
+	],
+	"epic_ender_dragon": [
+		{"chance": 1, "from": "Any Ender Dragon with 8 of your Summoning Eyes", "when": "8 EYES", "stat": "Magic Find"},
+		{"chance": 0.875, "from": "Any Ender Dragon with 7 of your Summoning Eyes", "when": "7 EYES", "stat": "Magic Find"},
+		{"chance": 0.75, "from": "Any Ender Dragon with 6 of your Summoning Eyes", "when": "6 EYES", "stat": "Magic Find"},
+		{"chance": 0.625, "from": "Any Ender Dragon with 5 of your Summoning Eyes", "when": "5 EYES", "stat": "Magic Find"},
+		{"chance": 0.5, "from": "Any Ender Dragon with 4 of your Summoning Eyes", "when": "4 EYES", "stat": "Magic Find"},
+		{"chance": 0.375, "from": "Any Ender Dragon with 3 of your Summoning Eyes", "when": "3 EYES", "stat": "Magic Find"},
+		{"chance": 0.25, "from": "Any Ender Dragon with 2 of your Summoning Eyes", "when": "2 EYES", "stat": "Magic Find"},
+		{"chance": 0.125, "from": "Any Ender Dragon with 1 of your Summoning Eyes", "when": "1 EYES", "stat": "Magic Find"}
+	],
+	"tier_boost_core": [
+		{"chance": 0.2, "mobs": ["End Stone Protector"]}
+	],
+	"power_7": [
+		{"chance": 1, "mobs": ["Superior Dragon"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"protection_7": [
+		{"chance": 1, "mobs": ["End Stone Protector"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"necrons_handle": [
+		{"chance": 0.1296, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.1067, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"}
+	],
+	"implosion": [
+		{"chance": 0.18, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.1423, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"}
+	],
+	"shadow_warp": [
+		{"chance": 0.18, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.1423, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"}
+	],
+	"wither_shield": [
+		{"chance": 0.18, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.1423, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"}
+	],
+	"dark_claymore": [
+		{"chance": 0.072, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"}
+	],
+	"giants_sword": [
+		{"chance": 0.2208, "from": "Master Mode Floor VI, Bedrock chest", "when": "M6&BEDROCK"},
+		{"chance": 0.1875, "from": "Floor VI, Bedrock chest", "when": "F6&BEDROCK"}
+	],
+	"shadow_fury": [
+		{"chance": 0.3086, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"},
+		{"chance": 0.2632, "from": "Floor V, Bedrock chest", "when": "F5&BEDROCK"}
+	],
+	"last_breath": [
+		{"chance": 0.3086, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"},
+		{"chance": 0.2632, "from": "Floor V, Bedrock chest", "when": "F5&BEDROCK"}
+	],
+	"thunderlord_7": [
+		{"chance": 0.334, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"precursor_eye": [
+		{"chance": 0.1125, "from": "Floor VI, Bedrock chest", "when": "F6&BEDROCK"},
+		{"chance": 0.1104, "from": "Master Mode Floor VI, Bedrock chest", "when": "M6&BEDROCK"}
+	],
+	"fifth_master_star": [
+		{"chance": 0.3118, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.1508, "from": "Master Mode Floor VII, Obsidian chest", "when": "M7&OBSIDIAN"}
+	],
+	"fourth_master_star": [
+		{"chance": 0.6579, "from": "Master Mode Floor VI, Obsidian chest", "when": "M6&OBSIDIAN"},
+		{"chance": 0.6036, "from": "Master Mode Floor VI, Bedrock chest", "when": "M6&BEDROCK"}
+	],
+	"third_master_star": [
+		{"chance": 0.8828, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"},
+		{"chance": 0.2933, "from": "Master Mode Floor V, Obsidian chest", "when": "M5&OBSIDIAN"}
+	],
+	"legendary_spirit": [
+		{"chance": 2.4301, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"},
+		{"chance": 2.3672, "from": "Floor IV, Obsidian chest", "when": "F4&OBSIDIAN"},
+		{"chance": 0.9092, "from": "Floor IV, Emerald chest", "when": "F4&EMERALD"},
+		{"chance": 0.9091, "from": "Master Mode Floor IV, Emerald chest", "when": "M4&EMERALD"}
+	],
+	"first_master_star": [
+		{"chance": 2.5641, "from": "Master Mode Floor III, Obsidian chest", "when": "M3&OBSIDIAN"}
+	],
+	"second_master_star": [
+		{"chance": 2.7682, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"}
+	],
+	"auto_recombobulator_3000": [
+		{"chance": 0.6352, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.5692, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"}
+	],
+	"one_for_all_1": [
+		{"chance": 0.8946, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"},
+		{"chance": 0.6283, "from": "Floor VII, Bedrock chest", "when": "F7&BEDROCK"},
+		{"chance": 0.3247, "from": "Floor VII, Obsidian chest", "when": "F7&OBSIDIAN"},
+		{"chance": 0.1508, "from": "Master Mode Floor VII, Obsidian chest", "when": "M7&OBSIDIAN"}
+	],
+	"necromancer_sword": [
+		{"chance": 1.318, "from": "Master Mode Floor VI, Bedrock chest", "when": "M6&BEDROCK"},
+		{"chance": 1.2471, "from": "Floor VI, Bedrock chest", "when": "F6&BEDROCK"},
+		{"chance": 0.4474, "from": "Floor VI, Obsidian chest", "when": "F6&OBSIDIAN"},
+		{"chance": 0.4386, "from": "Master Mode Floor VI, Obsidian chest", "when": "M6&OBSIDIAN"}
+	],
+	"fel_skull": [
+		{"chance": 0.9885, "from": "Master Mode Floor VI, Bedrock chest", "when": "M6&BEDROCK"},
+		{"chance": 0.5626, "from": "Floor VI, Bedrock chest", "when": "F6&BEDROCK"}
+	],
+	"warped_stone": [
+		{"chance": 0.9465, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"},
+		{"chance": 0.8081, "from": "Floor V, Bedrock chest", "when": "F5&BEDROCK"},
+		{"chance": 0.2959, "from": "Floor V, Obsidian chest", "when": "F5&OBSIDIAN"},
+		{"chance": 0.2933, "from": "Master Mode Floor V, Obsidian chest", "when": "M5&OBSIDIAN"},
+		{"chance": 0.0575, "from": "Floor V, Emerald chest", "when": "F5&EMERALD"},
+		{"chance": 0.0575, "from": "Master Mode Floor V, Emerald chest", "when": "M5&EMERALD"}
+	],
+	"livid_dagger": [
+		{"chance": 1.7656, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"},
+		{"chance": 1.0526, "from": "Floor V, Bedrock chest", "when": "F5&BEDROCK"},
+		{"chance": 0.2959, "from": "Floor V, Obsidian chest", "when": "F5&OBSIDIAN"},
+		{"chance": 0.2933, "from": "Master Mode Floor V, Obsidian chest", "when": "M5&OBSIDIAN"}
+	],
+	"spirit_wing": [
+		{"chance": 4.3297, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"},
+		{"chance": 2.439, "from": "Floor IV, Obsidian chest", "when": "F4&OBSIDIAN"}
+	],
+	"spirit_bone": [
+		{"chance": 4.3836, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"},
+		{"chance": 2.439, "from": "Floor IV, Obsidian chest", "when": "F4&OBSIDIAN"},
+		{"chance": 0.9092, "from": "Floor IV, Emerald chest", "when": "F4&EMERALD"},
+		{"chance": 0.9091, "from": "Master Mode Floor IV, Emerald chest", "when": "M4&EMERALD"}
+	],
+	"spirit_sword": [
+		{"chance": 1.3841, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"},
+		{"chance": 1.2195, "from": "Floor IV, Obsidian chest", "when": "F4&OBSIDIAN"}
+	],
+	"spirit_shortbow": [
+		{"chance": 1.3841, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"},
+		{"chance": 1.2195, "from": "Floor IV, Obsidian chest", "when": "F4&OBSIDIAN"}
+	],
+	"spirit_mask": [
+		{"chance": 0.346, "from": "Master Mode Floor IV, Obsidian chest", "when": "M4&OBSIDIAN"}
+	],
+	"bonzos_staff": [
+		{"chance": 1.6401, "from": "Master Mode Floor I, Obsidian chest", "when": "M1&OBSIDIAN"},
+		{"chance": 0.9524, "from": "Floor I, Obsidian chest", "when": "F1&OBSIDIAN"},
+		{"chance": 0.8695, "from": "Master Mode Floor I, Emerald chest", "when": "M1&EMERALD"},
+		{"chance": 0.6993, "from": "Floor I, Emerald chest", "when": "F1&EMERALD"}
+	],
+	"ice_spray_wand": [
+		{"chance": 0.5, "mobs": ["Frozen Adventurer"]}
+	],
+	"epic_spirit": [
+		{"chance": 1.0363, "from": "Master Mode Floor IV, Diamond chest", "when": "M4&DIAMOND"},
+		{"chance": 1.0363, "from": "Floor IV, Diamond chest", "when": "F4&DIAMOND"}
+	],
+	"aquamarine_dye": [
+		{"chance": 0.004, "mobs": ["Frog Prince", "Giant Isopod", "Grim Reaper", "Nessie", "Reindrake", "Titanoboa", "Water Hydra", "Wiki Tiki"]},
+		{"chance": 0.002, "mobs": ["Abyssal Miner", "Alligator", "Blue Ringed Octopus", "Great White Shark", "Hub Guardian", "Phantom Fisher", "Puddle Jumper", "Silkbreeze", "The Loch Emperor", "Yeti"]},
+		{"chance": 0.0002, "mobs": ["Bayou Sludge", "Drowned Captain", "Ent", "Manta Ray", "Nutcracker", "Outpost Protector", "Tiger Shark", "Werewolf"]},
+		{"chance": 0.00004, "mobs": ["Agarimoo", "Banshee", "Blue Shark", "Carrot King", "Catfish", "GorF", "Grinch", "Nightmare", "Poisoned Water Worm", "Sea Leech", "Snapping Turtle", "Sprawl", "Tadgang", "Torrid", "Water Worm"]},
+		{"chance": 0.00002, "mobs": ["Bloated Mithril Grubber", "Brineling", "Dumpster Diver", "Frosty", "Haggard", "Inkling", "Large Mithril Grubber", "Lotus Guardian", "Medium Mithril Grubber", "Mithril Grubber", "Nurse Shark", "Oasis Rabbit", "Oasis Sheep", "Rider of the Deep", "Scarecrow", "Sea Archer", "Sea Witch", "Wet Wing"]},
+		{"chance": 0.00001, "mobs": ["Atoll Croaker", "Bogged", "Frog Man", "Frozen Steve", "Jumpin' Jack", "Sea Walker", "Squid", "Trash Gobbler"]}
+	],
+	"archfiend_dye": [
+		{"chance": 0.15, "from": "High Class Archfiend Dice"},
+		{"chance": 0.015, "from": "Archfiend Dice"}
+	],
+	"bone_dye": [
+		{"chance": 0.0000333, "mobs": ["Bladesoul", "Flint Skeleton", "Jockey Skeleton", "Miner Skeleton", "Obsidian Defender", "Scared Skeleton", "Sea Archer", "Skeleton", "Skeleton Grunt", "Skeleton Lord", "Skeleton Master", "Skeleton Soldier", "Skeletor", "Sniper", "Super Archer", "Undead Skeleton", "Wither Gourd", "Wither Gourd (Stranded)", "Wither Guard", "Wither Husk", "Wither Miner", "Wither Sentry", "Wither Skeleton", "Wither Spectre", "Withermancer"]}
+	],
+	"brass_dye": [
+		{"chance": 0.2, "from": "Special Garden visitors (x3 when charmed)"},
+		{"chance": 0.02, "from": "Mythic Garden visitors (x3 when charmed)"},
+		{"chance": 0.004, "from": "Legendary Garden visitors (x3 when charmed)"},
+		{"chance": 0.002, "from": "Rare Garden visitors (x3 when charmed)"},
+		{"chance": 0.001, "from": "Uncommon Garden visitors (x3 when charmed)"}
+	],
+	"brick_red_dye": [
+		{"chance": 0.001, "mobs": ["Tarantula Broodfather V"]},
+		{"chance": 0.0004, "mobs": ["Tarantula Broodfather IV"]},
+		{"chance": 0.0002, "mobs": ["Tarantula Broodfather III"]},
+		{"chance": 0.0001, "mobs": ["Tarantula Broodfather II"]},
+		{"chance": 0.00004, "mobs": ["Tarantula Broodfather I"]}
+	],
+	"byzantium_dye": [
+		{"chance": 0.0004, "mobs": ["Voidgloom Seraph IV"]},
+		{"chance": 0.0002, "mobs": ["Voidgloom Seraph III"]},
+		{"chance": 0.0001, "mobs": ["Voidgloom Seraph II"]},
+		{"chance": 0.00004, "mobs": ["Voidgloom Seraph I"]}
+	],
+	"carmine_dye": [
+		{"chance": 0.004, "mobs": ["Lord Jawbus", "Plhlegblast", "Ragnarok"]},
+		{"chance": 0.002, "mobs": ["Fiery Scuttler", "Thunder"]},
+		{"chance": 0.0002, "mobs": ["Lava Blaze", "Lava Pigman", "Magma Pillar", "Taurus"]},
+		{"chance": 0.00004, "mobs": ["Fire Eel", "Fireproof Witch", "Flaming Worm", "Lava Flame", "Lava Leech", "Pyroclastic Worm", "Stridersurfer"]},
+		{"chance": 0.00002, "mobs": ["Magma Slug", "Moogma", "Volcanic Snail"]},
+		{"chance": 0.00001, "mobs": ["Fried Chicken"]}
+	],
+	"celadon_dye": [
+		{"chance": 0.1, "mobs": ["Bacte"]},
+		{"chance": 0.04, "mobs": ["Leech Supreme"]},
+		{"chance": 0.02, "mobs": ["Leech Alpha"]},
+		{"chance": 0.01, "mobs": ["Blobbercyst"]},
+		{"chance": 0.004, "mobs": ["Leech Swarm"]}
+	],
+	"celeste_dye": [
+		{"chance": 0.001, "mobs": ["Sven Packmaster V"]},
+		{"chance": 0.0004, "mobs": ["Sven Packmaster IV"]},
+		{"chance": 0.0002, "mobs": ["Sven Packmaster III"]},
+		{"chance": 0.0001, "mobs": ["Sven Packmaster II"]},
+		{"chance": 0.00004, "mobs": ["Sven Packmaster I"]}
+	],
+	"cyclamen_dye": [
+		{"chance": 0.0008, "mobs": ["Ashfang", "Barbarian Duke X", "Bladesoul", "Cinderbat", "Hellwisp", "Mage Outlaw", "Magma Boss", "Matcho", "Vanquisher"]},
+		{"chance": 0.00008, "mobs": ["Ashfang Acolyte", "Ashfang Follower", "Ashfang Underling", "Dive Ghast", "Ghast", "Magma Glare", "Millennia-Aged Blaze", "Smoldering Blaze", "Unstable Magma", "Wither Guard (Bladesoul)"]},
+		{"chance": 0.00002, "mobs": ["Bezal", "Blaze", "Flaming Spider", "Flare", "Kada Knight", "Magma Cube", "Magma Cube Rider", "Mushroom Bull", "Mutated Blaze", "Pack Magma Cube", "Wither Skeleton", "Wither Spectre"]}
+	],
+	"dark_purple_dye": [
+		{"chance": 0.25, "from": "Dark Auction, rounds 1, 3 and 4"}
+	],
+	"dung_dye": [
+		{"chance": 0.002, "mobs": ["Field Mouse", "Lunar Moth"], "stat": "Overbloom"},
+		{"chance": 0.0004, "mobs": ["Beetle", "Cricket", "Dragonfly", "Earthworm", "Firefly", "Fly", "Locust", "Mite", "Mosquito", "Moth", "Praying Mantis", "Rat", "Slug"], "stat": "Overbloom"}
+	],
+	"emerald_dye": [
+		{"chance": 0.004, "from": "Legendary critters (x100 when sparkling)", "stat": "Magic Find"},
+		{"chance": 0.002, "from": "Epic critters (x100 when sparkling)", "stat": "Magic Find"},
+		{"chance": 0.001, "from": "Rare critters (x100 when sparkling)", "stat": "Magic Find"},
+		{"chance": 0.0004, "from": "Uncommon critters (x100 when sparkling)", "stat": "Magic Find"},
+		{"chance": 0.0002, "from": "Common critters (x100 when sparkling)", "stat": "Magic Find"}
+	],
+	"flame_dye": [
+		{"chance": 0.0004, "mobs": ["Inferno Demonlord IV"]},
+		{"chance": 0.0002, "mobs": ["Inferno Demonlord III"]},
+		{"chance": 0.0001, "mobs": ["Inferno Demonlord II"]},
+		{"chance": 0.00004, "mobs": ["Inferno Demonlord I"]}
+	],
+	"fossil_dye": [
+		{"chance": 0.0004, "from": "Excavating a Suspicious Scrap"}
+	],
+	"frostbitten_dye": [
+		{"chance": 0.01, "from": "Vanguard Corpse", "when": "VANGUARD CORPSE"},
+		{"chance": 0.004, "from": "Umber and Tungsten Corpses", "when": "UMBER CORPSE/TUNGSTEN CORPSE"},
+		{"chance": 0.0004, "from": "Lapis Corpse", "when": "LAPIS CORPSE"}
+	],
+	"holly_dye": [
+		{"chance": 0.0125, "from": "Red Gift"}
+	],
+	"iceberg_dye": [
+		{"chance": 0.01, "mobs": ["Reindrake"]},
+		{"chance": 0.004, "mobs": ["Yeti"]},
+		{"chance": 0.001, "mobs": ["Nutcracker"]},
+		{"chance": 0.0002, "mobs": ["Grinch"]},
+		{"chance": 0.0001, "mobs": ["Frosty"]},
+		{"chance": 0.00004, "mobs": ["Frozen Steve"]}
+	],
+	"jade_dye": [
+		{"chance": 0.001, "from": "Crystal Nucleus loot bundle"}
+	],
+	"livid_dye": [
+		{"chance": 0.02, "from": "Master Mode Floor V, Bedrock chest", "when": "M5&BEDROCK"}
+	],
+	"mango_dye": [
+		{"chance": 0.001, "from": "Helix Tree Gifts"},
+		{"chance": 0.0002, "from": "Mangrove Tree Gifts"},
+		{"chance": 0.0001, "from": "Fig Tree Gifts"}
+	],
+	"matcha_dye": [
+		{"chance": 0.001, "mobs": ["Revenant Horror V"]},
+		{"chance": 0.0004, "mobs": ["Revenant Horror IV"]},
+		{"chance": 0.0002, "mobs": ["Revenant Horror III"]},
+		{"chance": 0.0001, "mobs": ["Revenant Horror II"]},
+		{"chance": 0.00004, "mobs": ["Revenant Horror I"]}
+	],
+	"midnight_dye": [
+		{"chance": 0.01, "mobs": ["Bat Piñata", "Grim Reaper", "Headless Horseman", "Mega Bat"]},
+		{"chance": 0.002, "mobs": ["Phantom Fisher"]},
+		{"chance": 0.001, "mobs": ["Crazy Witch", "Phantom Spirit", "Scary Jerry", "Trick or Treater", "Werewolf", "Wither Gourd", "Wraith"]},
+		{"chance": 0.0002, "mobs": ["Crazy Witch (Stranded)", "Phantom Spirit (Stranded)", "Scary Jerry (Stranded)", "Trick or Treater (Stranded)", "Wither Gourd (Stranded)", "Wraith (Stranded)"]},
+		{"chance": 0.0001, "mobs": ["Jumpin' Jack", "Nightmare", "Scarecrow"]}
+	],
+	"mocha_dye": [
+		{"chance": 0.001, "from": "Brewing a level VIII potion"},
+		{"chance": 0.0004, "from": "Brewing a level VII potion"},
+		{"chance": 0.0002, "from": "Brewing a level VI potion"},
+		{"chance": 0.000133, "from": "Brewing a level V potion"},
+		{"chance": 0.0001, "from": "Brewing a level IV potion"},
+		{"chance": 0.00004, "from": "Brewing a level III potion"},
+		{"chance": 0.00002, "from": "Brewing a level II potion"},
+		{"chance": 0.000001, "from": "Brewing a level I potion"}
+	],
+	"mythological_dye": [
+		{"chance": 0.01, "mobs": ["King Minos", "Manticore"]},
+		{"chance": 0.002, "mobs": ["Minos Inquisitor", "Sphinx"]},
+		{"chance": 0.0004, "mobs": ["Minos Champion", "Minotaur"]},
+		{"chance": 0.0002, "mobs": ["Gaia Construct", "Harpy"]},
+		{"chance": 0.0001, "mobs": ["Cretan Bull", "Minos Hunter", "Siamese Lynx", "Stranded Nymph"]}
+	],
+	"nadeshiko_dye": [
+		{"chance": 0.01, "from": "Metaphysical Experiments"},
+		{"chance": 0.005, "from": "Transcendent Experiments"},
+		{"chance": 0.00333, "from": "Supreme Experiments"}
+	],
+	"necron_dye": [
+		{"chance": 0.04, "from": "Master Mode Floor VII, Bedrock chest", "when": "M7&BEDROCK"}
+	],
+	"nyanza_dye": [
+		{"chance": 0.001, "from": "Commissions"}
+	],
+	"pearlescent_dye": [
+		{"chance": 0.008, "mobs": ["Superior Dragon"]},
+		{"chance": 0.002, "mobs": ["End Stone Protector", "Old Dragon", "Protector Dragon", "Special Zealot", "Strong Dragon", "Unstable Dragon", "Wise Dragon", "Young Dragon"]},
+		{"chance": 0.00004, "mobs": ["Nest Endermite", "Voidling Extremist", "Voidling Fanatic"]},
+		{"chance": 0.00002, "mobs": ["Enderman", "Endermite", "Obsidian Defender", "Seer", "Zealot", "Zealot Bruiser"]}
+	],
+	"pelt_dye": [
+		{"chance": 0.04, "from": "Elusive trapper animals", "stat": "Magic Find"},
+		{"chance": 0.02, "from": "Endangered trapper animals", "stat": "Magic Find"},
+		{"chance": 0.01, "from": "Undetected trapper animals", "stat": "Magic Find"},
+		{"chance": 0.004, "from": "Untrackable trapper animals", "stat": "Magic Find"},
+		{"chance": 0.002, "from": "Trackable trapper animals", "stat": "Magic Find"}
+	],
+	"periwinkle_dye": [
+		{"chance": 0.004, "from": "Runic mobs, level 200 and above", "runic": 200, "stat": "Magic Find"},
+		{"chance": 0.002, "from": "Runic mobs, level 150 to 199", "runic": 150, "stat": "Magic Find"},
+		{"chance": 0.001, "from": "Runic mobs, level 100 to 149", "runic": 100, "stat": "Magic Find"},
+		{"chance": 0.0005, "from": "Runic mobs, level 50 to 99", "runic": 50, "stat": "Magic Find"},
+		{"chance": 0.00025, "from": "Runic mobs, level 1 to 49", "runic": 1, "stat": "Magic Find"}
+	],
+	"pure_blue_dye": [
+		{"from": "Raffle of the Century"}
+	],
+	"pure_yellow_dye": [
+		{"from": "Raffle of the Century"}
+	],
+	"sangria_dye": [
+		{"chance": 0.02, "mobs": ["Riftstalker Bloodfiend V"]},
+		{"chance": 0.01, "mobs": ["Riftstalker Bloodfiend IV"]},
+		{"chance": 0.00667, "mobs": ["Riftstalker Bloodfiend III"]},
+		{"chance": 0.005, "mobs": ["Riftstalker Bloodfiend II"]},
+		{"chance": 0.004, "mobs": ["Riftstalker Bloodfiend I"]}
+	],
+	"secret_dye": [
+		{"chance": 0.0004, "from": "Dungeon secrets"}
+	],
+	"tentacle_dye": [
+		{"chance": 0.01, "from": "Infernal Kuudra", "when": "T5"},
+		{"chance": 0.005, "from": "Fiery Kuudra", "when": "T4"},
+		{"chance": 0.00333, "from": "Burning Kuudra", "when": "T3"},
+		{"chance": 0.0025, "from": "Hot Kuudra", "when": "T2"},
+		{"chance": 0.002, "from": "Basic Kuudra", "when": "T1"}
+	],
+	"treasure_dye": [
+		{"chance": 0.01, "from": "Outstanding fishing treasure", "when": "OUTSTANDING CATCH"},
+		{"chance": 0.001, "from": "Great fishing treasure", "when": "GREAT CATCH"},
+		{"chance": 0.0001, "from": "Good fishing treasure", "when": "GOOD CATCH"}
+	],
+	"wild_strawberry_dye": [
+		{"chance": 0.04, "from": "Vincent as a Garden visitor (x3 when charmed)"},
+		{"chance": 0.000000667, "from": "Breaking a grown crop", "stat": "Overbloom"}
+	],
+	"bingo_blue_dye": [
+		{"from": "Bingo Shop"}
+	],
+	"chocolate_dye": [
+		{"from": "Chocolate Shop"}
+	],
+	"pure_black_dye": [
+		{"from": "Elizabeth's shop, for bits"}
+	],
+	"pure_white_dye": [
+		{"from": "Elizabeth's shop, for bits"}
+	],
+	"judgement_core": [
+		{"chance": 0.075, "mobs": ["Voidgloom Seraph IV"]}
+	],
+	"ender_slayer_7": [
+		{"chance": 0.075, "mobs": ["Voidgloom Seraph IV"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"exceedingly_rare_ender_artifact_upgrade": [
+		{"chance": 0.05, "mobs": ["Voidgloom Seraph IV"]}
+	],
+	"enchant_rune": [
+		{"chance": 0.075, "mobs": ["Voidgloom Seraph IV"]}
+	],
+	"end_stone_idol": [
+		{"chance": 0.075, "mobs": ["Voidgloom Seraph IV"]}
+	],
+	"void_conqueror_enderman_skin": [
+		{"chance": 0.25, "mobs": ["Voidgloom Seraph IV"]}
+	],
+	"legendary_snowman": [
+		{"chance": 0.0516, "from": "Red Gift"}
+	],
+	"exp_share_core": [
+		{"chance": 0.02, "mobs": ["Sneaky Creeper"]},
+		{"chance": 0.01, "mobs": ["Emerald Slime", "Lapis Zombie", "Lapis Zombie (Stranded)", "Miner Skeleton", "Miner Zombie", "Redstone Piglin", "Redstone Pigman (Stranded)"]}
+	],
+	"overgrown_grass": [
+		{"chance": 0.1, "from": "Harvest Bounty in the Greenhouse"},
+		{"chance": 0.1, "from": "Garden visitors"}
+	],
+	"green_bandana": [
+		{"chance": 0.4, "from": "Garden visitors of Rare or higher rarity"}
+	],
+	"dedication_4": [
+		{"chance": 0.5, "from": "Librarian, a Garden visitor"}
+	],
+	"space_helmet": [
+		{"from": "Trade with the Spaceman, a Garden visitor"}
+	],
+	"mutant_nether_wart": [
+		{"chance": 0.75, "mobs": ["Beetle"], "stat": "Overbloom"}
+	],
+	"radioactive_vial": [
+		{"chance": 1.25, "mobs": ["Lord Jawbus"]}
+	],
+	"deep_sea_orb": [
+		{"chance": 4, "mobs": ["Grim Reaper"]},
+		{"chance": 1, "mobs": ["Phantom Fisher"]},
+		{"chance": 0.2, "mobs": ["Werewolf"]}
+	],
+	"burnt_texts": [
+		{"chance": 1, "mobs": ["Ragnarok"]}
+	],
+	"tiki_mask": [
+		{"chance": 0.66, "mobs": ["Wiki Tiki"]}
+	],
+	"titanoboa_shed": [
+		{"chance": 0.5, "mobs": ["Titanoboa"]}
+	],
+	"scuttler_shell": [
+		{"chance": 0.3, "mobs": ["Fiery Scuttler"]}
+	],
+	"flash_1": [
+		{"chance": 4, "mobs": ["Thunder"]}
+	],
+	"princes_crown_jewel": [
+		{"chance": 1, "mobs": ["Frog Prince"]}
+	],
+	"lucky_clover_core": [
+		{"chance": 1, "mobs": ["Carrot King"]}
+	],
+	"octopus_tendril": [
+		{"chance": 1, "mobs": ["Blue Ringed Octopus"]}
+	],
+	"troubled_bubble": [
+		{"chance": 2, "mobs": ["Wiki Tiki"]}
+	],
+	"chain_of_the_end_times": [
+		{"chance": 2, "mobs": ["Ragnarok"]}
+	],
+	"severed_pincer": [
+		{"chance": 0.5, "mobs": ["Fiery Scuttler"]}
+	],
+	"distant_echo": [
+		{"chance": 1, "mobs": ["Silkbreeze"]}
+	],
+	"reinforced_netting": [
+		{"chance": 1, "mobs": ["Giant Isopod"]}
+	],
+	"water_hyacinth": [
+		{"chance": 1, "mobs": ["Torrid"]}
+	],
+	"pyroclasm_6": [
+		{"chance": 0.5, "mobs": ["Magma Pillar"]}
+	],
+	"brimstone_handle": [
+		{"chance": 1.5, "mobs": ["Ragnarok"]}
+	],
+	"forests_favor": [
+		{"chance": 0.02, "from": "Helix Tree Gifts"}
+	],
+	"signal_enhancer": [
+		{"chance": 1, "from": "Tree Gifts with Beacon Zealot X, 0.1% for each level"}
+	],
+	"behemoth_pot_of_honeycomb": [
+		{"chance": 1, "mobs": ["Beeheemoth"]}
+	],
+	"wheel_of_fate": [
+		{"chance": 1.35, "from": "Hot Kuudra, paid chest", "when": "T2"},
+		{"chance": 1.35, "from": "Basic Kuudra, paid chest", "when": "T1"},
+		{"chance": 1.33, "from": "Fiery Kuudra, paid chest", "when": "T4"},
+		{"chance": 1.33, "from": "Burning Kuudra, paid chest", "when": "T3"},
+		{"chance": 1.23, "from": "Infernal Kuudra, paid chest", "when": "T5"}
+	],
+	"ananke_feather": [
+		{"chance": 0.27, "from": "Infernal Kuudra, paid chest", "when": "T5"}
+	],
+	"fatal_tempo_1": [
+		{"chance": 0.2, "from": "Infernal Kuudra, paid chest", "when": "T5"},
+		{"chance": 0.165, "from": "Fiery Kuudra, paid chest", "when": "T4"},
+		{"chance": 0.137, "from": "Burning Kuudra, paid chest", "when": "T3"},
+		{"chance": 0.108, "from": "Hot Kuudra, paid chest", "when": "T2"},
+		{"chance": 0.0214, "from": "Basic Kuudra, paid chest", "when": "T1"}
+	],
+	"inferno_1": [
+		{"chance": 0.2, "from": "Infernal Kuudra, paid chest", "when": "T5"},
+		{"chance": 0.165, "from": "Fiery Kuudra, paid chest", "when": "T4"},
+		{"chance": 0.137, "from": "Burning Kuudra, paid chest", "when": "T3"},
+		{"chance": 0.108, "from": "Hot Kuudra, paid chest", "when": "T2"},
+		{"chance": 0.0214, "from": "Basic Kuudra, paid chest", "when": "T1"}
+	],
+	"burning_kuudra_core": [
+		{"chance": 0.8016, "from": "Infernal Kuudra, paid chest", "when": "T5"},
+		{"chance": 0.4175, "from": "Burning Kuudra, paid chest", "when": "T3"},
+		{"chance": 0.4098, "from": "Fiery Kuudra, paid chest", "when": "T4"}
+	],
+	"tormentor": [
+		{"chance": 0.1, "from": "Infernal Kuudra, paid chest", "when": "T5"}
+	],
+	"hellstorm_wand": [
+		{"chance": 0.1, "from": "Infernal Kuudra, paid chest", "when": "T5"}
+	],
+	"aurora_staff": [
+		{"chance": 3.45, "from": "Basic Kuudra, paid chest", "when": "T1"},
+		{"chance": 3.36, "from": "Hot Kuudra, paid chest", "when": "T2"},
+		{"chance": 3.27, "from": "Infernal Kuudra, paid chest", "when": "T5"},
+		{"chance": 3.24, "from": "Burning Kuudra, paid chest", "when": "T3"},
+		{"chance": 3.12, "from": "Fiery Kuudra, paid chest", "when": "T4"}
+	],
+	"hollow_wand": [
+		{"chance": 3.45, "from": "Basic Kuudra, paid chest", "when": "T1"},
+		{"chance": 3.36, "from": "Hot Kuudra, paid chest", "when": "T2"},
+		{"chance": 3.24, "from": "Fiery Kuudra, paid chest", "when": "T4"},
+		{"chance": 3.24, "from": "Burning Kuudra, paid chest", "when": "T3"}
+	],
+	"kuudra_mandible": [
+		{"from": "Burning Kuudra and above, with a full Kuudra Teeth Plaque"}
+	],
+	"divans_alloy": [
+		{"chance": 0.094072, "from": "Crystal Nucleus loot bundle"}
+	],
+	"shattered_locket": [
+		{"chance": 0.921, "from": "Vanguard Corpse", "when": "VANGUARD CORPSE"}
+	],
+	"quick_claw": [
+		{"chance": 0.01649, "from": "Crystal Nucleus loot bundle, each roll"}
+	],
+	"common_scatha": [
+		{"chance": 0.75, "mobs": ["Scatha"]}
+	],
+	"skeleton_key": [
+		{"chance": 0.2845, "from": "Vanguard Corpse, each roll", "when": "VANGUARD CORPSE"},
+		{"chance": 0.0612, "from": "Umber and Tungsten Corpses, each roll", "when": "UMBER CORPSE/TUNGSTEN CORPSE"}
+	],
+	"dwarven_os_metallic_minis": [
+		{"chance": 3.41, "from": "Vanguard Corpse", "when": "VANGUARD CORPSE"},
+		{"chance": 0.31, "from": "Umber and Tungsten Corpses", "when": "UMBER CORPSE/TUNGSTEN CORPSE"}
+	],
+	"frozen_scute": [
+		{"chance": 0.2845, "from": "Vanguard Corpse, each roll", "when": "VANGUARD CORPSE"},
+		{"chance": 0.0612, "from": "Umber and Tungsten Corpses, each roll", "when": "UMBER CORPSE/TUNGSTEN CORPSE"}
+	],
+	"caged_wisp": [
+		{"chance": 0.2845, "from": "Vanguard Corpse, each roll", "when": "VANGUARD CORPSE"},
+		{"chance": 0.0306, "from": "Umber and Tungsten Corpses, each roll", "when": "UMBER CORPSE/TUNGSTEN CORPSE"}
+	],
+	"jaderald": [
+		{"chance": 0.46592, "from": "Crystal Nucleus treasure stash"}
+	],
+	"glacite_jewel": [
+		{"chance": 4, "mobs": ["Glacite Bowman", "Glacite Caver", "Glacite Mage", "Glacite Mutt"]},
+		{"chance": 1, "mobs": ["Glacite Walker"]}
+	],
+	"warden_heart": [
+		{"chance": 0.02, "mobs": ["Revenant Horror V"]}
+	],
+	"shredded_sinew": [
+		{"chance": 0.1, "mobs": ["Revenant Horror V"]}
+	],
+	"severed_hand": [
+		{"chance": 0.075, "mobs": ["Revenant Horror V"]}
+	],
+	"scythe_blade": [
+		{"chance": 0.2, "mobs": ["Revenant Horror V"]},
+		{"chance": 0.1, "mobs": ["Revenant Horror IV"]}
+	],
+	"smite_7": [
+		{"chance": 0.075, "mobs": ["Revenant Horror V"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"legendary_ghoul": [
+		{"chance": 0.1, "mobs": ["Golden Ghoul"]},
+		{"chance": 0.025, "mobs": ["Crypt Ghoul"]}
+	],
+	"digested_mosquito": [
+		{"chance": 0.1, "mobs": ["Tarantula Broodfather IV", "Tarantula Broodfather V"]}
+	],
+	"primordial_eye": [
+		{"chance": 0.02, "mobs": ["Tarantula Broodfather V"]}
+	],
+	"ensnared_snail": [
+		{"chance": 0.075, "mobs": ["Tarantula Broodfather V"]}
+	],
+	"bane_of_arthropods_7": [
+		{"chance": 0.075, "mobs": ["Tarantula Broodfather V"]},
+		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"shriveled_wasp": [
+		{"chance": 0.2, "mobs": ["Tarantula Broodfather V"]}
+	],
+	"the_one_book_bundle": [
+		{"chance": 1.75, "mobs": ["Riftstalker Bloodfiend V"]}
+	],
+	"unfanged_vampire_part": [
+		{"chance": 1, "mobs": ["Riftstalker Bloodfiend IV", "Riftstalker Bloodfiend V"]}
+	],
+	"mcgrubbers_burger": [
+		{"chance": 2.5, "mobs": ["Riftstalker Bloodfiend IV", "Riftstalker Bloodfiend V"]}
+	],
+	"overflux_capacitor": [
+		{"chance": 0.1, "mobs": ["Sven Packmaster IV", "Sven Packmaster V"]}
+	],
+	"plasma_nucleus": [
+		{"chance": 0.02, "mobs": ["Sven Packmaster V"]}
+	],
+	"soul_of_the_omega": [
+		{"chance": 0.03, "mobs": ["Sven Packmaster V"]}
+	],
+	"nature_spirit": [
+		{"chance": 0.075, "mobs": ["Sven Packmaster V"]}
+	],
+	"pointy_eye": [
+		{"chance": 0.075, "mobs": ["Sven Packmaster V"]}
+	],
+	"bowl_of_fresh_air": [
+		{"chance": 0.1, "mobs": ["Sven Packmaster IV", "Sven Packmaster V"]}
+	],
+	"ever_regenerating_heart": [
+		{"chance": 0.15, "mobs": ["Sven Packmaster V"]}
+	],
+	"slayent_ring": [
+		{"chance": 0.15, "mobs": ["Sven Packmaster III", "Sven Packmaster IV", "Sven Packmaster V"]}
+	]
+}

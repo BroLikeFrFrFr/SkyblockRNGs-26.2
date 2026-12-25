@@ -7,7 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.LongSupplier;
+import java.util.function.ToLongFunction;
 
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.detection.inventory.InventoryTracker;
@@ -28,7 +28,7 @@ public final class RewardProcessor {
 	private static final long MERGE_TIME = 3000;
 
 	private static final class Announced {
-		final Drop drop;
+		Drop drop;
 		final long time;
 		final Set<Drop.Origin> origins;
 		int itemsLeft;
@@ -77,16 +77,16 @@ public final class RewardProcessor {
 	private final InventoryTracker inventory;
 	private final Consumer<Drop> output;
 	private final Consumer<Drop> expected;
-	private final LongSupplier hold;
+	private final ToLongFunction<Drop> hold;
 	private final List<Announced> announced = new ArrayList<>();
 	private final List<Waiting> waiting = new ArrayList<>();
 	private final List<Held> held = new ArrayList<>();
 
 	/**
-	 * @param expected gets a drop as soon as it is known, when it still waits for the helmet
-	 * @param hold     how long drops wait for the helmet, in milliseconds
+	 * @param expected gets a drop as soon as it is known, when it still waits
+	 * @param hold     how long a drop waits for the helmet, or for what tells where it came from, in milliseconds
 	 */
-	public RewardProcessor(InventoryTracker inventory, Consumer<Drop> output, Consumer<Drop> expected, LongSupplier hold) {
+	public RewardProcessor(InventoryTracker inventory, Consumer<Drop> output, Consumer<Drop> expected, ToLongFunction<Drop> hold) {
 		this.inventory = inventory;
 		this.output = output;
 		this.expected = expected;
@@ -127,6 +127,18 @@ public final class RewardProcessor {
 		}
 
 		report(drop, now, now);
+	}
+
+	/** A message that tells the chance of the last dye. @return whether there was one waiting for it */
+	public boolean onChance(String text, String magicFind) {
+		for (Held h : held.reversed()) {
+			if (h.from.drop.origin() == Drop.Origin.DYE) {
+				h.from.drop = h.from.drop.withContext(text, magicFind);
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/** Changes the drop that the helmet message is about. Without such a drop the message itself is one. */
@@ -348,13 +360,15 @@ public final class RewardProcessor {
 	private void report(Drop drop, long now, long since) {
 		for (Announced a : announced) {
 			if (a.drop.key().equals(drop.key()) && now - a.time <= MERGE_TIME && a.origins.add(drop.origin())) {
+				// Only a drop that still waits can use what the second message told.
+				a.drop = a.drop.withContext(drop.context(), drop.magicFind());
 				return;
 			}
 		}
 
 		Announced a = new Announced(drop, now);
 		announced.add(a);
-		long until = since + hold.getAsLong();
+		long until = since + hold.applyAsLong(drop);
 
 		// What is in the inventory is what the helmet left.
 		if (until <= now || drop.origin() == Drop.Origin.INVENTORY) {

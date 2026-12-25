@@ -229,6 +229,11 @@ public final class Ui {
 		return row * 10;
 	}
 
+	/** The height that {@link #paragraph} would use. */
+	public int height(String text, int w) {
+		return wrap(text, w).size() * 10;
+	}
+
 	private List<String> wrap(String text, int w) {
 		List<String> lines = new ArrayList<>();
 		String line = "";
@@ -319,6 +324,10 @@ public final class Ui {
 
 		scrolls.put(id, value);
 		return (int) value;
+	}
+
+	public double scrolled(String id) {
+		return scrolls.getOrDefault(id, 0d);
 	}
 
 	public void scrollTo(String id, double value) {
@@ -442,6 +451,11 @@ public final class Ui {
 	 * {@code live} it is called for every change.
 	 */
 	public void field(String id, String value, String placeholder, int x, int y, int w, int h, boolean live, Consumer<String> done) {
+		field(id, value, placeholder, x, y, w, h, live, !live, done);
+	}
+
+	/** @param select select the old text at the first click, so that typing replaces it */
+	public void field(String id, String value, String placeholder, int x, int y, int w, int h, boolean live, boolean select, Consumer<String> done) {
 		boolean active = id.equals(focus);
 
 		if (clicked(x, y, w, h)) {
@@ -450,7 +464,7 @@ public final class Ui {
 				focus = id;
 				edit = value;
 				caret = edit.length();
-				selectAll = !live && !edit.isEmpty();
+				selectAll = select && !edit.isEmpty();
 				active = true;
 			}
 

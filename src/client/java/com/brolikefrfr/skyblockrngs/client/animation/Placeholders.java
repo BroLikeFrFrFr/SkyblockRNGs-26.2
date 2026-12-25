@@ -61,7 +61,7 @@ public final class Placeholders {
 			case "chance" -> drop.chance() <= 0 ? null : RngItem.percent(drop.chance());
 			case "odds" -> drop.chance() <= 0 ? null : RngItem.odds(drop.chance());
 			case "player" -> player;
-			case "source" -> drop.item() == null ? null : drop.item().category().name();
+			case "source" -> drop.from();
 			case "lootshare" -> drop.lootshare() ? drop.helped() == null ? "Loot share" : "Loot share with " + drop.helped() : null;
 			case "meter" -> drop.meter() ? "RNG Meter" : null;
 			case "dye" -> drop.isDye() ? drop.name() : null;

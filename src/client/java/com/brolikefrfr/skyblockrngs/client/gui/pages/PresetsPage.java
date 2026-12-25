@@ -2,7 +2,7 @@ package com.brolikefrfr.skyblockrngs.client.gui.pages;
 
 import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
-import com.brolikefrfr.skyblockrngs.client.detection.Drop;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Theme;
 import com.brolikefrfr.skyblockrngs.client.gui.components.Ui;
@@ -61,7 +61,7 @@ public final class PresetsPage extends Page {
 			ui.mark("Use " + preset, bx, at + 17, bw, 15);
 
 			if (ui.button("View", bx += bw + 3, at + 17, bw, 15, false, "Plays it on the real screen.")) {
-				screen.playOnScreen(Drop.test(screen.preview.item()), Presets.values(preset));
+				screen.playOnScreen(Calculator.test(screen.preview.item()), Presets.values(preset));
 				return at - y;
 			}
 

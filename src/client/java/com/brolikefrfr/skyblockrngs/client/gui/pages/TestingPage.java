@@ -7,7 +7,7 @@ import com.brolikefrfr.skyblockrngs.client.animation.TestRun;
 import com.brolikefrfr.skyblockrngs.client.commands.RngsCommands;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
-import com.brolikefrfr.skyblockrngs.client.detection.Drop;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Theme;
@@ -50,17 +50,17 @@ public final class TestingPage extends Page {
 		int bw = (w - 8) / 3;
 
 		if (ui.button("Normal", x, at, bw, 18, true, "")) {
-			screen.playOnScreen(Drop.test(item), null);
+			screen.playOnScreen(Calculator.test(item), null);
 			return at - y;
 		}
 
 		if (ui.button("Loot share", x + bw + 4, at, bw, 18)) {
-			screen.playOnScreen(Drop.test(item).withLootshare(), null);
+			screen.playOnScreen(Calculator.test(item).withLootshare(), null);
 			return at - y;
 		}
 
 		if (ui.button("RNG Meter", x + 2 * (bw + 4), at, bw, 18)) {
-			screen.playOnScreen(Drop.test(item).withMeter(), null);
+			screen.playOnScreen(Calculator.test(item).withMeter(), null);
 			return at - y;
 		}
 
@@ -68,12 +68,12 @@ public final class TestingPage extends Page {
 		int half = (w - 4) / 2;
 
 		if (ui.button("Doubled", x, at, half, 18, false, "As if the High Class Archfiend Helmet had doubled it.")) {
-			screen.playOnScreen(Drop.test(item).withQuantity(2), null);
+			screen.playOnScreen(Calculator.test(item).withQuantity(2), null);
 			return at - y;
 		}
 
 		if (ui.button("Deleted", x + half + 4, at, half, 18, false, "As if the High Class Archfiend Helmet had deleted it. Turn it on for real drops on the General page.")) {
-			screen.playOnScreen(Drop.test(item).asDeleted(), null);
+			screen.playOnScreen(Calculator.test(item).asDeleted(), null);
 			return at - y;
 		}
 
@@ -108,7 +108,7 @@ public final class TestingPage extends Page {
 			int gy = at + i / 3 * 20;
 
 			if (ui.visible(gy, 17) && ui.button(group.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + group.substring(1), gx, gy, bw, 17, false, "")) {
-				screen.playList(RngsCommands.group(group).stream().map(Drop::test).toList());
+				screen.playList(RngsCommands.group(group).stream().map(Calculator::test).toList());
 				return at - y;
 			}
 		}

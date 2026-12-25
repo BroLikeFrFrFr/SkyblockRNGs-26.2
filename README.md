@@ -3,7 +3,8 @@
 A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
 - 168 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
-- Shows the chance of the drop on the animation, with your Magic Find when the drop message says it.
+- Shows the chance of the drop on the animation, for the mob or place it came from, with your Magic Find when the drop message says it.
+- Click an item in the menu to see everything that drops it, with the chance of each one and a calculator for your real chance.
 - Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
 - Works with the High Class Archfiend Helmet: a doubled drop shows how many you got, and a deleted one can say so. See [Settings](#settings).
 - Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
@@ -23,7 +24,7 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.1+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.2+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
@@ -89,9 +90,9 @@ The mod downloads three public price lists every 15 minutes: Hypixel's Bazaar, t
 
 A list from 23 December 2026 is built in. It only decides which drops are cheap while no live price is known.
 
-**About the drop chances:** the chance shown under an item in the list is the best possible base chance. Many items also drop from other mobs or have tiers with a lower chance (like perwinkle dye), so I've simplified it and only put the best one. When you get a drop, the animation adds your Magic Find if the drop message shows it, and uses the chance of the mob you killed if the mod recognises it.
+**About the drop chances:** the chance shown under an item in the list is the best possible base chance. Many items also drop from other mobs or have tiers with a lower chance (like perwinkle dye). Click the item to see all of them, and put in your Magic Find and dye chance items to see your real chance. Every item keeps its own Magic Find, only the dye chance items are the same for every dye. The preview and `/srng test` use those numbers too. When you get a drop, the animation adds your Magic Find if the drop message shows it, and uses the chance of the mob you killed or the chest you opened if the mod recognises it. If it does not, it shows the best one.
 
-The chances come from the Hypixel SkyBlock Wiki, checked on 23 December 2026. Items that are not a random drop say so instead.
+The chances come from the Hypixel SkyBlock Wiki, checked on 25 December 2026. Items that are not a random drop say so instead.
 
 All settings are in `config/skyblockrngs`. Damaged files are copied to `backups` and replaced by the defaults.
 

@@ -11,7 +11,6 @@ import com.brolikefrfr.skyblockrngs.client.commands.RngsCommands;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
 import com.brolikefrfr.skyblockrngs.client.config.Values;
-import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.gui.components.Ui;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
@@ -52,7 +51,7 @@ public final class ItemListScreen extends Screen {
 
 	private void play(RngItem item) {
 		coins = null;
-		playback = new Playback(Drop.test(item), Config.get().styleFor(item).flatten(), seed += 31).quick(Config.get());
+		playback = new Playback(Calculator.test(item), Config.get().styleFor(item).flatten(), seed += 31).quick(Config.get());
 	}
 
 	@Override

@@ -24,12 +24,14 @@ import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.detection.Helmet;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Sources;
 import com.brolikefrfr.skyblockrngs.client.sound.Sounds;
 
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -69,10 +71,12 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			commands(context);
 			detection(context, world);
 			mobs(context, world);
+			tiers(context, world);
 			helmet(context, world);
 			customSounds(context);
 			performance(context);
 			menu(context);
+			chances(context);
 			hudEditor(context);
 			itemList(context);
 			sizes(context);
@@ -480,6 +484,132 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 		server(world, "scoreboard objectives remove side");
 		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	/** The same dye from a common and a rare mythological mob, a Runic mob, and the message with the chance. */
+	private static void tiers(ClientGameTestContext context, TestSingleplayerContext world) {
+		String me = context.computeOnClient(client -> client.getUser().getName());
+		String mob = "execute at @p run summon minecraft:pig ~2 ~ ~ {Tags:[\"mob\"],NoAI:1b,NoGravity:1b}";
+		String tag = "execute at @p run summon minecraft:armor_stand ~2 ~1.2 ~ {Tags:[\"mob\"],Marker:1b,Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:%s}";
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		// The kills follow each other, so an earlier and better mob must not win.
+		String[][] kills = {
+				{"\"[Lv750] Empyrean King Minos 1M/1M\u2764\"", "Mythological Dye", "0.01", "rare"},
+				{"\"[Lv50] Blessed Minos Hunter 1M/1M\u2764\"", "Mythological Dye", "0.0001", "common"},
+				{"\"[Lv750] Empyrean Manticore 1M/1M\u2764\"", "Mythological Dye", "0.01", "manticore"},
+				{"[{text:\"[Lv120] \",color:\"gray\"},{text:\"Zombie \",color:\"dark_purple\"},{text:\"10/10\u2764\",color:\"green\"}]", "Periwinkle Dye", "0.001", "runic"}};
+
+		for (String[] kill : kills) {
+			context.waitTicks(35);
+			server(world, mob, String.format(java.util.Locale.ROOT, tag, kill[0]));
+			context.waitTicks(15);
+			// The message comes first, and the death right after it.
+			tell(world, "\"WOW! " + me + " found a " + kill[1] + "!\"");
+			server(world, "kill @e[tag=mob]");
+			context.waitFor(client -> QUEUE.current() != null);
+			double chance = read(context, () -> QUEUE.current().drop.chance());
+			check(Math.abs(chance - Double.parseDouble(kill[2])) < 1e-9, kill[1] + " from " + kill[0] + " has " + chance);
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("tier-" + kill[3]);
+			clear(context);
+		}
+
+		context.waitTicks(110);
+		HIDDEN.clear();
+		tell(world, "\"WOW! " + me + " found a Mythological Dye!\"");
+		tell(world, "\"An unbelievable 1/50,000 (0.002%) chance! (+300 Magic Find)\"");
+		context.waitFor(client -> "mythological_dye".equals(showing()));
+		check(Math.abs(read(context, () -> QUEUE.current().drop.chance()) - 0.008) < 1e-9, "the stated chance with Magic Find, not " + read(context, () -> QUEUE.current().drop.chance()));
+		check(has(HIDDEN, "An unbelievable 1/50,000"), "both lines are hidden");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("tier-stated");
+		clear(context);
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	/** Clicking an item shows its sources, and the calculator changes their chances. */
+	private static void chances(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		RngsScreen menu = openMenu(context);
+		context.runOnClient(client -> menu.open("Items"));
+		context.waitTicks(3);
+		click(context, "Find an item");
+		context.getInput().typeChars("mythological");
+		context.waitTicks(3);
+		click(context, "Chances of Mythological Dye");
+		check(read(context, () -> menu.scope().item()) == Registry.find("mythological_dye"), "clicking an item opens it");
+		context.waitTicks(3);
+		context.takeScreenshot("chances-base");
+		click(context, "Magic Find");
+		context.getInput().typeChars("300");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.waitTicks(2);
+		click(context, "Bucket of Dye");
+		click(context, "Four-leaf Clover");
+		click(context, "x2");
+		click(context, "Miracle Chance level");
+		context.getInput().typeChars("10");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+		context.waitTicks(3);
+		double real = read(context, () -> Calculator.get().chance(Registry.find("mythological_dye"), Sources.of(Registry.find("mythological_dye")).getFirst()));
+		check(Math.abs(real - 0.01 * 4 * 1.06 * 2) < 1e-9, "the calculator uses what was typed, not " + real);
+		context.takeScreenshot("chances-calculated");
+		check(java.nio.file.Files.exists(read(context, () -> Config.get().folder.resolve("calculator.json"))), "the numbers are remembered");
+		context.runOnClient(client -> menu.preview.seekTo(0.6f));
+		context.waitTicks(3);
+		context.takeScreenshot("chances-preview");
+		// Another dye has the same dye chance items, but none of the other numbers.
+		context.runOnClient(client -> menu.edit(new Scope(null, Registry.find("aquamarine_dye")), "Items"));
+		context.waitTicks(3);
+		click(context, "Drop chances");
+		context.waitTicks(3);
+		context.runOnClient(client -> menu.preview.seekTo(0.6f));
+		context.waitTicks(3);
+		context.takeScreenshot("chances-other-dye");
+		double other = read(context, () -> Calculator.test(Registry.find("aquamarine_dye")).chance());
+		check(Math.abs(other - 0.004 * 1.06) < 1e-9, "only the dye chance items count for another dye, not " + other);
+		context.runOnClient(client -> menu.edit(new Scope(null, Registry.find("mythological_dye")), "Items"));
+		context.waitTicks(3);
+		click(context, "Item settings");
+		context.waitTicks(3);
+		context.takeScreenshot("chances-settings");
+		click(context, "Drop chances");
+		context.waitTicks(3);
+		click(context, "< All items");
+		check(read(context, () -> menu.scope().item()) == null, "back to the list");
+
+		context.runOnClient(client -> client.gui.setScreen(null));
+		command(context, "srng test mythological_dye");
+		context.waitFor(client -> "mythological_dye".equals(showing()));
+		check(Math.abs(read(context, () -> QUEUE.current().drop.chance()) - real) < 1e-9, "the test command uses the numbers of the item");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("chances-command");
+		clear(context);
+		RngsScreen pages = openMenu(context);
+		for (String id : List.of("necrons_handle", "aquamarine_dye", "bone_dye", "chimera_1", "legendary_ghoul", "wild_strawberry_dye", "pure_blue_dye", "legendary_ender_dragon")) {
+			context.runOnClient(client -> pages.edit(new Scope(null, Registry.find(id)), "Items"));
+			context.waitTicks(3);
+			click(context, "Drop chances");
+			context.waitTicks(3);
+			context.takeScreenshot("chances-" + id);
+		}
+
+		context.runOnClient(client -> {
+			pages.edit(Scope.GLOBAL, "Items");
+			client.gui.setScreen(null);
+		});
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(3);
+		RngsScreen small = openMenu(context);
+		context.runOnClient(client -> small.edit(new Scope(null, Registry.find("mythological_dye")), "Items"));
+		context.waitTicks(3);
+		click(context, "Drop chances");
+		context.waitTicks(3);
+		context.takeScreenshot("chances-small");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(2);
 	}
 
 	/** The player's own files must reach a sound channel and stay there, not only be accepted. */

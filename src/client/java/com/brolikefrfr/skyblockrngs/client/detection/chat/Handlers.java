@@ -68,6 +68,7 @@ final class Handlers {
 			}
 
 			Reward reward = RewardText.read(message, matcher.start("item"), matcher.group("item"), matcher.group("title"), null, Drop.Origin.DYE);
+			reward = reward == null ? null : reward.withMagicFind(RewardText.magicFind(message.plain()));
 			return reward == null || matcher.group("how").equals("found") ? reward : shared(reward, null);
 		}
 	}
@@ -174,6 +175,6 @@ final class Handlers {
 	}
 
 	private static Reward shared(Reward r, String helped) {
-		return new Reward(r.name(), r.nameColor(), r.title(), r.titleColor(), r.dropClass(), r.quantity(), r.magicFind(), r.origin(), true, helped, r.meter());
+		return new Reward(r.name(), r.nameColor(), r.title(), r.titleColor(), r.dropClass(), r.quantity(), r.magicFind(), r.origin(), true, helped, r.meter(), r.context());
 	}
 }

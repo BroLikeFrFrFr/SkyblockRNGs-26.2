@@ -15,9 +15,10 @@ import org.junit.jupiter.api.io.TempDir;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
-import com.brolikefrfr.skyblockrngs.client.registry.MobDrops;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Source;
+import com.brolikefrfr.skyblockrngs.client.registry.Sources;
 
 class DropFilterTest {
 	@TempDir
@@ -153,31 +154,17 @@ class DropFilterTest {
 		assertEquals(208, MagicFind.parse("208%"));
 		assertEquals(1208.5, MagicFind.parse("1,208.5"));
 		assertEquals(-1, MagicFind.parse(null));
-		assertEquals(100, MagicFind.chance(null, 60, 300), "never more than certain");
 		Drop heart = drop("warden_heart");
 		assertEquals(0.02, heart.chance(), 1e-9);
-		assertEquals(0.08, heart.withChance(0, "300%").chance(), 1e-9);
-		assertEquals(0.15, heart.withChance(0.05, "200%").chance(), 1e-9, "the chance of the mob that dropped it");
+		assertEquals(0.08, heart.withContext("", "300%").chance(), 1e-9);
+		Source sure = Sources.of(heart.item()).getFirst().withBase(60);
+		assertEquals(100, heart.withSource(sure).withContext("", "300%").chance(), "never more than certain");
+		assertEquals(0.15, heart.withSource(sure.withBase(0.05)).withContext("", "200%").chance(), 1e-9, "the chance of the mob that dropped it");
 		assertEquals(0, heart.withMeter().chance(), "the RNG Meter is no luck");
 		assertEquals(0, drop("kuudra_mandible").chance(), "not published");
-		assertEquals(0.002, drop("dung_dye").withChance(0, "300%").chance(), 1e-9, "does not use Magic Find");
-		assertEquals("0.08% chance (1 in 1,250)", com.brolikefrfr.skyblockrngs.client.animation.Placeholders.fill("{chance} chance ({odds})", heart.withChance(0, "300%"), ""));
+		assertEquals(0.002, drop("dung_dye").withContext("", "300%").chance(), 1e-9, "does not use Magic Find");
+		assertEquals("0.08% chance (1 in 1,250)", com.brolikefrfr.skyblockrngs.client.animation.Placeholders.fill("{chance} chance ({odds})", heart.withContext("", "300%"), ""));
 		assertNull(com.brolikefrfr.skyblockrngs.client.animation.Placeholders.fill("{chance} chance", drop("kuudra_mandible"), ""));
-	}
-
-	@Test
-	void mobNames() {
-		assertEquals("Voidgloom Seraph IV", MobDrops.byTag("\u00A7c\u2620 \u00A7bVoidgloom Seraph IV \u00A7e210M\u00A7c\u2764"));
-		assertEquals("Lord Jawbus", MobDrops.byTag("\u00A78[\u00A77Lv600\u00A78] \u00A7cLord Jawbus\u00A7r \u00A7a100M\u00A7f/\u00A7a100M\u00A7c\u2764"));
-		assertEquals("Atoned Horror", MobDrops.byTag("\u2620 Atoned Horror 9.8M\u2764"));
-		assertEquals("Barbarian Duke X", MobDrops.byTag("[Lv200] Barbarian Duke X 70M/70M\u2764"));
-		assertEquals("Wither Skeleton", MobDrops.byTag("[Lv70] Corrupted Wither Skeleton 1/300,000\u2764"));
-		assertEquals("Jumpin' Jack", MobDrops.byTag("[Lv5] Jumpin' Jack 20/20\u2764"));
-		assertNull(MobDrops.byTag("Click to open"));
-		assertNull(MobDrops.byTag("[Lv1] Pig 10/10\u2764"));
-		MobDrops.all().forEach((mob, drops) -> drops.forEach((item, chance) -> assertTrue(item.listed() && chance > 0 && chance <= 5, mob + " " + item.id())));
-		Registry.all().stream().filter(i -> !MobDrops.of(i.source()).isEmpty() && i.chance() > 0)
-				.forEach(i -> assertEquals(i.chance(), MobDrops.of(i.source()).get(i), 1e-9, i.id()));
 	}
 
 	@Test

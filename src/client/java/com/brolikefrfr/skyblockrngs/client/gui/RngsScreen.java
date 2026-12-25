@@ -281,6 +281,7 @@ public final class RngsScreen extends Screen {
 			cw -= pw + 8;
 		}
 
+		preview.everyLine(page.title().equals("Text"));
 		String id = search.isBlank() ? page.title() : "search";
 		int offset = ui.scrollArea(id, cx, top, cw, bottom - top, page.lastHeight);
 		ui.clip(cx, top, cw, bottom - top);
@@ -379,7 +380,7 @@ public final class RngsScreen extends Screen {
 		int right = x + w;
 
 		if (ui.button("Play", right - 54, y, 54, 17, false, "Saves, closes the menu and plays the reveal on the real screen.")) {
-			playOnScreen(PreviewPane.sample(preview.item()), scope.resolved().flatten());
+			playOnScreen(preview.drop(), scope.resolved().flatten());
 		}
 
 		if (ui.button("Save", right - 112, y, 54, 17, unsaved, "Keeps your changes.")) {

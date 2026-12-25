@@ -30,11 +30,14 @@ import net.minecraft.util.Util;
 /** Connects chat and the inventory with the queue. Messages of own drops can be hidden from chat after they were read. */
 public final class DropDetector {
 	private static final Pattern SACK_ITEM = Pattern.compile("^\\s*\\+(?<count>[\\d,]+) (?<name>.+?) \\(.+\\)\\s*$");
+	/** The mob may die a moment after its drop message, and the chance of a dye may be a message of its own. Too short to notice. */
+	private static final long SOURCE_WAIT = 300;
 	private static final RewardParser PARSER = new RewardParser();
 	private static final RewardProcessor PROCESSOR = new RewardProcessor(InventoryTracker.INSTANCE, DropDetector::accept, DropDetector::expect,
-			() -> Helmet.INSTANCE.holdTime(Util.getMillis()));
+			drop -> Math.max(Helmet.INSTANCE.holdTime(Util.getMillis()), SourceFinder.open(drop) ? SOURCE_WAIT : 0));
 	private static Object level;
 	private static boolean played;
+	private static boolean dyeHidden;
 	private static Component hidden;
 	private static String lastDecision = "Nothing detected yet.";
 
@@ -71,6 +74,9 @@ public final class DropDetector {
 		long now = Util.getMillis();
 		Reward reward = PARSER.parse(ChatMessage.of(message, Minecraft.getInstance().getUser().getName(), now));
 		HelmetRoll roll = settings.on(Settings.HELMET) ? PARSER.roll() : null;
+		String plain = message.getString().replaceAll("\u00A7.", "");
+		Kills.INSTANCE.read(plain, now);
+		Place.INSTANCE.read(plain);
 		played = false;
 
 		if (reward != null) {
@@ -83,6 +89,10 @@ public final class DropDetector {
 			if (!PARSER.inList() && DropFilter.hidesMessage(reward, played, settings)) {
 				hidden = message;
 			}
+
+			dyeHidden = hidden != null;
+		} else if (RewardParser.tellsChance(plain) && PROCESSOR.onChance(plain, RewardParser.magicFind(plain))) {
+			hidden = dyeHidden ? message : null;
 		} else if (roll == null && settings.on(Settings.DETECT_SACKS) && message.getString().startsWith("[Sacks]")) {
 			readSacks(message);
 		}
@@ -131,6 +141,7 @@ public final class DropDetector {
 			InventoryTracker.INSTANCE.reset(now);
 			PARSER.reset();
 			PROCESSOR.reset();
+			Place.INSTANCE.reset();
 		}
 
 		if (client.level != null) {
@@ -141,6 +152,7 @@ public final class DropDetector {
 
 			if (active && client.player != null) {
 				Kills.INSTANCE.tick(client, now);
+				Place.INSTANCE.tick(client, now);
 			}
 
 			if (!gains.isEmpty()) {
@@ -156,13 +168,19 @@ public final class DropDetector {
 		played |= DropFilter.reject(drop, Config.get(), Prices.INSTANCE.worth(drop)) == null;
 	}
 
+	/** Adds the mob or place it came from, when the game shows that. */
+	public static Drop withSource(Drop drop) {
+		long now = Util.getMillis();
+		return SourceFinder.find(drop, drop.item() == null ? null : Kills.INSTANCE.source(drop.item(), now), Place.INSTANCE.text(Minecraft.getInstance(), now));
+	}
+
 	private static void accept(Drop found) {
 		Config config = Config.get();
-		double base = found.item() == null ? 0 : Kills.INSTANCE.chance(found.item(), Util.getMillis());
-		Drop drop = base > 0 ? found.withChance(base, found.magicFind()) : found;
+		Drop drop = withSource(found);
 		Double price = Prices.INSTANCE.total(drop);
 		String reason = DropFilter.reject(drop, config, Prices.INSTANCE.worth(drop));
-		lastDecision = drop.name() + ": " + (reason == null ? "shown" : "hidden, " + reason);
+		lastDecision = drop.name() + (drop.source() == null || !drop.source().single() ? "" : " from " + drop.from()) + (drop.chance() > 0 ? ", " + RngItem.percent(drop.chance()) : "") + ": "
+				+ (reason == null ? "shown" : "hidden, " + reason);
 
 		if (config.settings.on(Settings.DEBUG)) {
 			SkyblockRNGs.LOGGER.info("[debug] {}", lastDecision);

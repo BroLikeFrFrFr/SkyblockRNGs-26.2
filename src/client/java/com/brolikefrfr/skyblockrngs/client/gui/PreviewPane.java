@@ -24,6 +24,7 @@ public final class PreviewPane {
 	private boolean sound;
 	private float speed = 1;
 	private long restartAt;
+	private boolean everyLine;
 
 	public RngItem item() {
 		return item;
@@ -88,7 +89,7 @@ public final class PreviewPane {
 		long now = Util.getMillis();
 
 		if (playback == null) {
-			playback = new Playback(sample(item), style.flatten(), 42).quick(Config.get());
+			playback = new Playback(drop(), style.flatten(), 42).quick(Config.get());
 			playback.seek(lastTime);
 			lastTime = 0;
 		}
@@ -112,10 +113,17 @@ public final class PreviewPane {
 		}
 	}
 
-	/** Sample information, so that every line of text can be seen while it is being styled. */
-	static Drop sample(RngItem item) {
-		Drop d = Drop.test(item);
-		return new Drop(d.item(), d.name(), d.nameColor(), d.title(), d.titleColor(), d.dropClass(), 1, "208%", d.origin(), false, false, null, null, "TEST");
+	/** While text is being styled, every line of it has to be seen. */
+	void everyLine(boolean on) {
+		if (on != everyLine) {
+			everyLine = on;
+			refresh();
+		}
+	}
+
+	/** What is shown: the item with its own stats from the Items page. */
+	Drop drop() {
+		return Calculator.get().preview(item, everyLine);
 	}
 
 	/** Play, restart, loop, sound and speed. */

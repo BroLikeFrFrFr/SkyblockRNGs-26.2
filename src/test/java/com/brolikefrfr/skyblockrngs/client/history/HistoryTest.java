@@ -71,7 +71,7 @@ class HistoryTest {
 
 	@Test
 	void csvIsSafe() {
-		String csv = History.csv(List.of(new History.Entry(0, "x", "=1+1, \"quoted\"", null, 1, "RARE DROP!", null, null, "300%", false, false, 1234567d)));
+		String csv = History.csv(List.of(new History.Entry(0, "x", "=1+1, \"quoted\"", null, 1, "RARE DROP!", null, null, "300%", false, false, 1234567d, null)));
 		assertTrue(csv.contains("\"'=1+1, \"\"quoted\"\"\""), csv);
 		assertTrue(csv.contains("1970-01-01T00:00:00Z"));
 		assertTrue(csv.endsWith("1234567\n"));

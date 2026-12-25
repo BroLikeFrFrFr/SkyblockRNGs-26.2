@@ -17,6 +17,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Settings;
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Source;
 import com.brolikefrfr.skyblockrngs.client.util.JsonFiles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -26,9 +27,12 @@ import com.google.gson.JsonObject;
 public final class History {
 	public static final History INSTANCE = new History();
 
-	/** @param price total value in coins when it dropped, or null */
+	/**
+	 * @param price  total value in coins when it dropped, or null
+	 * @param chance its chance in percent, or null when it is not known
+	 */
 	public record Entry(long time, String key, String name, String skyblockId, int quantity, String title, String category, String source,
-			String magicFind, boolean lootshare, boolean meter, Double price) {
+			String magicFind, boolean lootshare, boolean meter, Double price, Double chance) {
 		public RngItem item() {
 			return Registry.find(key);
 		}
@@ -37,7 +41,8 @@ public final class History {
 		public Drop replay() {
 			RngItem item = item();
 			Drop.Origin origin = item != null && item.kind() == RngItem.Kind.DYE ? Drop.Origin.DYE : Drop.Origin.DROP;
-			return new Drop(item, name, -1, title, item != null ? item.rarityColor() : 0xFFAA00, null, quantity, magicFind, origin, lootshare, meter, null, null, "REPLAY");
+			return new Drop(item, name, -1, title, item != null ? item.rarityColor() : 0xFFAA00, null, quantity, magicFind, origin, lootshare, meter, null, null, "REPLAY")
+					.withSource(chance == null || source == null ? null : new Source(chance, List.of(), source, List.of(), 0, Source.Stat.NONE));
 		}
 	}
 
@@ -85,7 +90,8 @@ public final class History {
 
 		RngItem item = drop.item();
 		add(new Entry(System.currentTimeMillis(), drop.key(), drop.name(), item == null ? null : item.skyblockId(), drop.quantity(), drop.title(),
-				item == null ? null : item.category().id(), item == null ? null : item.category().name(), drop.magicFind(), drop.lootshare(), drop.meter(), price));
+				item == null ? null : item.category().id(), drop.from(), drop.magicFind(), drop.lootshare(), drop.meter(), price,
+				drop.chance() > 0 ? drop.chance() : null));
 	}
 
 	synchronized void add(Entry entry) {

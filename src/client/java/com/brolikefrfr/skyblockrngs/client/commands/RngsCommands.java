@@ -23,6 +23,7 @@ import com.brolikefrfr.skyblockrngs.client.detection.SkyBlock;
 import com.brolikefrfr.skyblockrngs.client.detection.chat.ChatMessage;
 import com.brolikefrfr.skyblockrngs.client.detection.chat.RewardParser;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
@@ -112,6 +113,7 @@ public final class RngsCommands {
 				}))
 				.then(literal("reload").executes(c -> {
 					Config.get().load();
+					Calculator.reload();
 					History.INSTANCE.load();
 					Sounds.refresh();
 					return say(c, "Settings, presets, sounds and history were read again.");
@@ -136,12 +138,12 @@ public final class RngsCommands {
 		test.then(control("skip", run::skip));
 		test.then(control("previous", run::previous));
 		test.then(control("restart", run::restart));
-		test.then(literal("lootshare").then(item(i -> preview(Drop.test(i).withLootshare()))));
-		test.then(literal("meter").then(item(i -> preview(Drop.test(i).withMeter()))));
-		test.then(literal("doubled").then(item(i -> preview(Drop.test(i).withQuantity(2)))));
-		test.then(literal("deleted").then(item(i -> preview(Drop.test(i).asDeleted()))));
+		test.then(literal("lootshare").then(item(i -> preview(Calculator.test(i).withLootshare()))));
+		test.then(literal("meter").then(item(i -> preview(Calculator.test(i).withMeter()))));
+		test.then(literal("doubled").then(item(i -> preview(Calculator.test(i).withQuantity(2)))));
+		test.then(literal("deleted").then(item(i -> preview(Calculator.test(i).asDeleted()))));
 		test.then(literal("preset").then(presetName(name -> {
-			AnimationQueue.INSTANCE.preview(Drop.test(Registry.find("warden_heart")), Presets.values(name));
+			AnimationQueue.INSTANCE.preview(Calculator.test(Registry.find("warden_heart")), Presets.values(name));
 			return null;
 		})));
 		test.then(literal("sound").then(argument("id", StringArgumentType.greedyString())
@@ -152,7 +154,7 @@ public final class RngsCommands {
 					String full = id.contains(":") ? id : "minecraft:" + id;
 					return Sounds.play(full, 1, 1) ? say(c, "Playing " + full + ".") : fail(c, "There is no sound called " + full + ".");
 				})));
-		test.then(item(i -> preview(Drop.test(i))));
+		test.then(item(i -> preview(Calculator.test(i))));
 		return test;
 	}
 
@@ -222,11 +224,11 @@ public final class RngsCommands {
 
 	private static int random(CommandContext<FabricClientCommandSource> c, String group) {
 		List<RngItem> items = group(group);
-		return say(c, preview(Drop.test(items.get((int) (Math.random() * items.size())))));
+		return say(c, preview(Calculator.test(items.get((int) (Math.random() * items.size())))));
 	}
 
 	private static int start(CommandContext<FabricClientCommandSource> c, String group) {
-		List<Drop> drops = group(group).stream().map(Drop::test).toList();
+		List<Drop> drops = group(group).stream().map(Calculator::test).toList();
 
 		if (drops.isEmpty()) {
 			return fail(c, group.equals("favourites") ? "You have no favourites yet. Use /srng favourite <item>." : "This list is empty.");
@@ -288,6 +290,7 @@ public final class RngsCommands {
 		}
 
 		Drop d = helmet ? parser.roll().drop() : reward.toDrop(reward.item());
+		d = DropDetector.withSource(d);
 		String reason = DropFilter.reject(d, Config.get(), Prices.INSTANCE.worth(d));
 
 		if (reason != null) {

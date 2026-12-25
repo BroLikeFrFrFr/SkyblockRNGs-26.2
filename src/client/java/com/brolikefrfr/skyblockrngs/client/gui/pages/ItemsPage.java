@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
 
 import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
@@ -14,6 +15,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Option;
 import com.brolikefrfr.skyblockrngs.client.config.StyleOptions;
 import com.brolikefrfr.skyblockrngs.client.config.Values;
 import com.brolikefrfr.skyblockrngs.client.detection.DropFilter;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.gui.Theme;
@@ -24,6 +26,8 @@ import com.brolikefrfr.skyblockrngs.client.registry.Category;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Source;
+import com.brolikefrfr.skyblockrngs.client.registry.Sources;
 import com.brolikefrfr.skyblockrngs.client.util.Shapes;
 
 /** Every supported drop, and the settings of a single one. */
@@ -34,6 +38,11 @@ public final class ItemsPage extends Page {
 	private String query = "";
 	private String category = "All categories";
 	private String filter = "All items";
+	/** The item whose sources and chances are shown instead of its settings. */
+	private String chancesOf;
+	private double listScroll;
+	private int listHeight;
+	private boolean unsaved;
 
 	@Override
 	public String title() {
@@ -47,7 +56,44 @@ public final class ItemsPage extends Page {
 
 	@Override
 	public int draw(RngsScreen screen, Ui ui, int x, int y, int w) {
-		return screen.scope().item() != null ? details(screen, ui, screen.scope().item(), x, y, w) : browser(screen, ui, x, y, w);
+		RngItem item = screen.scope().item();
+
+		if (unsaved && !ui.held) {
+			unsaved = false;
+			Calculator.get().save();
+		}
+
+		if (item == null) {
+			chancesOf = null;
+			return listHeight = browser(screen, ui, x, y, w);
+		}
+
+		boolean chances = item.id().equals(chancesOf);
+
+		if (ui.button("< All items", x, y, 74, 17)) {
+			screen.edit(Scope.GLOBAL, "Items");
+			ui.scrollTo("Items", listScroll);
+			return listHeight;
+		}
+
+		int tab = (w - 82) / 2;
+
+		if (ui.button("Drop chances", x + 78, y, tab, 17, chances, "Where it drops, and your real chance")) {
+			show(ui, item);
+		}
+
+		if (ui.button("Item settings", x + 82 + tab, y, tab, 17, !chances, "")) {
+			chancesOf = null;
+			ui.scrollTo("Items", 0);
+		}
+
+		int top = 23 + header(ui, item, x, y + 23, w);
+		return top + (chances ? chances(screen, ui, item, x, y + top, w) : details(screen, ui, item, x, y + top, w));
+	}
+
+	private void show(Ui ui, RngItem item) {
+		chancesOf = item.id();
+		ui.scrollTo("Items", 0);
 	}
 
 	private boolean matches(RngItem item, Config config) {
@@ -89,7 +135,7 @@ public final class ItemsPage extends Page {
 		}
 
 		if (selected.isEmpty()) {
-			ui.text(items.size() + " items", x + 18, at + 3, Theme.MUTED);
+			ui.text(items.size() + " items. Click one to see where it drops.", x + 18, at + 3, w - 20, Theme.MUTED);
 		} else {
 			ui.text("" + selected.size(), x + 17, at + 3, Theme.ACCENT);
 			int bw = (w - 38 - 12) / 5;
@@ -147,6 +193,15 @@ public final class ItemsPage extends Page {
 
 		ui.item(ItemStacks.of(item), x + 18, y + 3, 1);
 		int textW = w - 38 - 92;
+		ui.tip(x + 18, y, w - 110, ROW - 2, "Where it drops, and your real chance");
+		ui.mark("Chances of " + item.name(), x + 18, y, w - 110, ROW - 2);
+
+		if (ui.clicked(x + 18, y, w - 110, ROW - 2)) {
+			listScroll = ui.scrolled("Items");
+			screen.edit(new Scope(null, item), "Items");
+			show(ui, item);
+		}
+
 		ui.text(item.name(), x + 38, y + 3, textW, 0xFF000000 | item.rarityColor());
 		String changes = rule != null && (rule.preset != null || !rule.style.isEmpty()) ? "Custom style - " : "";
 		ui.text(changes + item.chanceText(), x + 38, y + 13, textW, Theme.MUTED);
@@ -159,10 +214,12 @@ public final class ItemsPage extends Page {
 		}
 
 		if (ui.icon("\u25B6", "Preview " + item.name(), right - 72, y + 4, 14, Theme.MUTED)) {
-			screen.playOnScreen(com.brolikefrfr.skyblockrngs.client.detection.Drop.test(item), null);
+			screen.playOnScreen(Calculator.test(item), null);
 		}
 
 		if (ui.icon("\u270E", "Customise " + item.name(), right - 56, y + 4, 14, Theme.MUTED)) {
+			listScroll = ui.scrolled("Items");
+			ui.scrollTo("Items", 0);
 			screen.edit(new Scope(null, item), "Items");
 		}
 
@@ -174,23 +231,171 @@ public final class ItemsPage extends Page {
 		}
 	}
 
+	private static int header(Ui ui, RngItem item, int x, int y, int w) {
+		ui.card(x, y, w, 50);
+		ui.item(ItemStacks.of(item), x + 8, y + 9, 2);
+		ui.text(item.name(), x + 48, y + 8, w - 54, 0xFF000000 | item.rarityColor());
+		ui.text(item.tier().title() + " - " + item.category().name(), x + 48, y + 20, w - 54, Theme.MUTED);
+		Double worth = Prices.INSTANCE.worth(item);
+		ui.text((item.chance() > 0 ? "Best base chance: " : "") + item.chanceText() + (worth == null ? "" : ", worth about " + Prices.format(worth, false)), x + 48, y + 32, w - 54,
+				Theme.MUTED);
+		return 56;
+	}
+
+	/** Every source of an item, with a calculator for the real chance. */
+	private int chances(RngsScreen screen, Ui ui, RngItem item, int x, int y, int w) {
+		List<Source> sources = Sources.of(item);
+		boolean dye = item.kind() == RngItem.Kind.DYE;
+		int at = y;
+
+		if (sources.stream().anyMatch(s -> s.chance() > 0)) {
+			at += stats(screen, ui, item, sources, dye, x, at, w) + 6;
+			at += dye ? dyeItems(screen, ui, x, at, w) + 6 : 0;
+
+			if (item.note() != null) {
+				at += ui.paragraph(item.note().startsWith("Upgraded") ? "Only the Common pet drops. These are its chances, and you can upgrade it." : item.note() + ".", x + 4, at, w - 8,
+						Theme.WARNING) + 4;
+			}
+		}
+
+		ui.text("Where it drops", x + 2, at, Theme.ACCENT);
+		at += 13;
+
+		for (Source source : sources) {
+			int names = ui.height(source.label(), w - 16);
+			double real = Calculator.get().chance(item, source);
+			boolean changed = source.chance() > 0 && Math.abs(real - source.chance()) > source.chance() * 1e-9;
+			int height = names + 21 + (changed ? 11 : 0);
+
+			if (ui.visible(at, height)) {
+				ui.card(x, at, w, height);
+				ui.paragraph(source.label(), x + 8, at + 5, w - 16, Theme.TEXT);
+				ui.text(source.chance() > 0 ? "Base " + text(source.chance()) : item.note() == null ? "Not a random drop" : item.note(), x + 8, at + names + 8, w - 16, Theme.MUTED);
+
+				if (changed) {
+					ui.text("Yours " + text(real), x + 8, at + names + 19, w - 16, Theme.ACCENT);
+				}
+			}
+
+			at += height + 4;
+		}
+
+		return at - y;
+	}
+
+	private static String text(double chance) {
+		return RngItem.percent(chance) + " (" + RngItem.odds(chance) + ")";
+	}
+
+	/** The stats of this item. They change nothing for any other item. */
+	private int stats(RngsScreen screen, Ui ui, RngItem item, List<Source> sources, boolean dye, int x, int y, int w) {
+		Calculator.Stats own = Calculator.get().of(item);
+		boolean luck = sources.stream().anyMatch(s -> s.stat() == Source.Stat.MAGIC_FIND);
+		boolean overbloom = sources.stream().anyMatch(s -> s.stat() == Source.Stat.OVERBLOOM);
+		int rows = (luck ? 1 : 0) + (overbloom ? 1 : 0) + (dye ? 1 : 0);
+		String these = sources.size() == 1 ? "this chance." : "these chances.";
+		String stat = item.kind() == RngItem.Kind.PET ? "Magic Find + Pet Luck" : "Magic Find";
+		String help = !luck && !overbloom && !dye ? "Magic Find does not change " + these
+				: "Base chance" + (dye ? " x Vincent x (1 + dye chance)" : "") + (luck ? " x (1 + " + (stat.contains("+") ? "(" + stat + ")" : stat) + " / 100)" : "")
+						+ (overbloom ? " x (1 + Overbloom / 100)" : "") + (dye && !luck ? ". Magic Find does not change " + these : "");
+		int height = 23 + rows * 18 + ui.height(help, w - 16);
+		ui.card(x, y, w, height);
+		ui.text("Stats just for this item", x + 8, y + 6, Theme.ACCENT);
+		int at = y + 19;
+
+		if (luck) {
+			number(screen, ui, item.id(), stat, own.magicFind, Calculator.MAX_STAT, x, at, w, v -> own.magicFind = v);
+			at += 18;
+		}
+
+		if (overbloom) {
+			number(screen, ui, item.id(), "Overbloom", own.overbloom, 2 * Calculator.MAX_STAT, x, at, w, v -> own.overbloom = v);
+			at += 18;
+		}
+
+		if (dye) {
+			ui.text("Vincent this year", x + 8, at + 4, w - 90, Theme.TEXT);
+
+			for (int times = 1; times <= 3; times++) {
+				if (ui.button("x" + times, x + w - 82 + (times - 1) * 25, at, 24, 15, own.vincent == times, "Vincent makes some dyes 2 or 3 times as likely every SkyBlock year")) {
+					own.vincent = times;
+					recalculated(screen);
+				}
+			}
+
+			at += 18;
+		}
+
+		ui.paragraph(help, x + 8, at + 1, w - 16, Theme.FAINT);
+		return height;
+	}
+
+	/** What raises the chance of every dye. */
+	private int dyeItems(RngsScreen screen, Ui ui, int x, int y, int w) {
+		Calculator calc = Calculator.get();
+		int height = 23 + 5 * 18 + 10;
+		ui.card(x, y, w, height);
+		ui.text("Dye chance items, the same for every dye", x + 8, y + 6, w - 16, Theme.ACCENT);
+		int at = y + 19;
+		at = bonus(screen, ui, "Bucket of Dye", Calculator.BUCKET, calc.bucket, x, at, w, () -> calc.bucket = !calc.bucket);
+		at = bonus(screen, ui, "Four-leaf Clover", Calculator.CLOVER, calc.clover, x, at, w, () -> calc.clover = !calc.clover);
+		at = bonus(screen, ui, "Refractive Paint Palette", Calculator.PALETTE, calc.palette, x, at, w, () -> calc.palette = !calc.palette);
+		number(screen, ui, "dyes", "Miracle Chance level", calc.miracle, 10, x, at, w, v -> calc.miracle = (int) Math.round(v));
+		number(screen, ui, "dyes", "Other dye chance %", calc.other, Calculator.MAX_OTHER, x, at + 18, w, v -> calc.other = v);
+		ui.text("Together +" + Calculator.number(Math.round(calc.dyeBonus() * 1000) / 1000.0) + "% dye chance", x + 8, at + 37, w - 16, Theme.FAINT);
+		return height;
+	}
+
+	private void recalculated(RngsScreen screen) {
+		unsaved = true;
+		screen.preview.refresh();
+	}
+
+	private int bonus(RngsScreen screen, Ui ui, String name, double percent, boolean on, int x, int y, int w, Runnable change) {
+		ui.text(name + " +" + Calculator.number(percent) + "%", x + 8, y + 4, w - 44, Theme.TEXT);
+
+		if (ui.toggle(name, on, x + w - 32, y + 2)) {
+			change.run();
+			recalculated(screen);
+		}
+
+		return y + 18;
+	}
+
+	/**
+	 * A slider with a field for exact numbers. The number counts while it is being typed.
+	 *
+	 * @param owner whose number it is, so that a field that is being edited never belongs to another item
+	 */
+	private void number(RngsScreen screen, Ui ui, String owner, String name, double value, double max, int x, int y, int w, DoubleConsumer change) {
+		int label = Math.max(90, w * 45 / 100);
+		ui.text(name, x + 8, y + 4, label - 12, Theme.TEXT);
+		double moved = ui.slider(name + " slider", value, 0, max, 1, x + label, y + 2, w - label - 58);
+
+		if (!Double.isNaN(moved)) {
+			change.accept(moved);
+			recalculated(screen);
+		}
+
+		ui.field(owner + "/" + name, Calculator.number(value), "0", x + w - 48, y, 40, 15, true, true, text -> {
+			try {
+				double typed = text.isBlank() ? 0 : Double.parseDouble(text.replaceAll("[%,+\\s]", ""));
+
+				if (Double.isFinite(typed)) {
+					change.accept(Math.max(0, Math.min(max, typed)));
+					recalculated(screen);
+				}
+			} catch (NumberFormatException e) {
+				// Not a number: the old value stays.
+				return;
+			}
+		});
+		ui.mark(name, x + w - 48, y, 40, 15);
+	}
 	private int details(RngsScreen screen, Ui ui, RngItem item, int x, int y, int w) {
 		Config config = Config.get();
 		ItemRule rule = config.rule(item);
-
-		if (ui.button("< All items", x, y, 74, 17)) {
-			screen.edit(Scope.GLOBAL, "Items");
-			return 20;
-		}
-
-		int at = y + 23;
-		ui.card(x, at, w, 50);
-		ui.item(ItemStacks.of(item), x + 8, at + 9, 2);
-		ui.text(item.name(), x + 48, at + 8, w - 54, 0xFF000000 | item.rarityColor());
-		ui.text(item.tier().title() + " - " + item.category().name(), x + 48, at + 20, w - 54, Theme.MUTED);
-		Double worth = Prices.INSTANCE.worth(item);
-		ui.text("Base chance: " + item.chanceText() + (worth == null ? "" : ", worth about " + Prices.format(worth, false)), x + 48, at + 32, w - 54, Theme.MUTED);
-		at += 56;
+		int at = y;
 		ui.card(x, at, w, 82);
 		boolean on = DropFilter.enabled(item, config);
 		ui.text("Show this drop", x + 8, at + 8, Theme.TEXT);

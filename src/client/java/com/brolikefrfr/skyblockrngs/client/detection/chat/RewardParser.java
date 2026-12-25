@@ -13,6 +13,8 @@ public final class RewardParser {
 	private static final Pattern BLOCK = Pattern.compile("^\\s{2,}(?<title>CRYSTAL NUCLEUS LOOT BUNDLE|EXCAVATION COMPLETE|[A-Z]+ CORPSE LOOT!|(?:[A-Z]+ )?CHEST REWARDS)\\s*$");
 	private static final Pattern BLOCK_LINE = Pattern.compile("^\\s{2,}(?<item>\\S.*)$");
 	private static final Pattern SEPARATOR = Pattern.compile("^\\s*[-=\u25AC]{8,}\\s*$");
+	/** The second line of a dye announcement, when it is a message of its own. */
+	private static final Pattern DYE_CHANCE = Pattern.compile("^\\s*An unbelievable 1/\\d.* chance!.*$");
 	private static final long BLOCK_TIME = 1500;
 	private static final int BLOCK_LINES = 60;
 
@@ -79,6 +81,15 @@ public final class RewardParser {
 	/** What the last message said about the High Class Archfiend Helmet, or null. It can come together with a reward. */
 	public HelmetRoll roll() {
 		return roll;
+	}
+
+	/** Whether this message only tells the chance of the dye that was announced before it. */
+	public static boolean tellsChance(String plain) {
+		return DYE_CHANCE.matcher(plain).matches();
+	}
+
+	public static String magicFind(String plain) {
+		return RewardText.magicFind(plain);
 	}
 
 	public void reset() {

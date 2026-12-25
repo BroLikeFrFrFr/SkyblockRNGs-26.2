@@ -1,7 +1,11 @@
 package com.brolikefrfr.skyblockrngs.client.detection;
 
+import java.util.List;
+
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Source;
+import com.brolikefrfr.skyblockrngs.client.registry.Sources;
 
 import net.minecraft.world.item.ItemStack;
 
@@ -20,16 +24,17 @@ import net.minecraft.world.item.ItemStack;
  * @param stack      the real item from the inventory, or null
  * @param label      shown at the top of the screen, for example "TEST"; null for a real drop. Labelled drops
  *                   never reach the history.
-* @param base       base chance in percent from the mob that dropped it, or 0 for the best chance of the item
+ * @param source     where it came from, or null when that is not known
  * @param deleted    whether the High Class Archfiend Helmet took it away, so the player never got it
+ * @param context    the messages about it
  */
 public record Drop(RngItem item, String name, int nameColor, String title, int titleColor, DropClass dropClass, int quantity, String magicFind,
-		Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label, double base, boolean deleted) {
+		Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label, Source source, boolean deleted, String context) {
 	private static final int RED = 0xFF5555;
 
 	public Drop(RngItem item, String name, int nameColor, String title, int titleColor, DropClass dropClass, int quantity, String magicFind,
 			Origin origin, boolean lootshare, boolean meter, String helped, ItemStack stack, String label) {
-		this(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, 0, false);
+		this(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, null, false, "");
 	}
 
 	public enum Origin { DROP, PET, DYE, CHEST, CATCH, CROP, REWARD, INVENTORY, SACK, HELMET }
@@ -55,42 +60,58 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 	}
 
 	public Drop withLootshare() {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, true, meter, helped, stack, label, base, deleted);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, true, meter, helped, stack, label, source, deleted, context);
 	}
 
 	public Drop withMeter() {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, true, helped, stack, label, base, deleted);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, true, helped, stack, label, source, deleted, context);
 	}
 
 	public Drop withQuantity(int amount) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, amount, magicFind, origin, lootshare, meter, helped, stack, label, base, deleted);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, amount, magicFind, origin, lootshare, meter, helped, stack, label, source, deleted, context);
 	}
 
 	public Drop withStack(ItemStack real) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base, deleted);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, source, deleted, context);
 	}
 
 	public Drop withLabel(String text) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, text, base, deleted);
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, text, source, deleted, context);
 	}
 
 	/** This drop after the High Class Archfiend Helmet deleted it. */
 	public Drop asDeleted() {
-		return new Drop(item, name, nameColor, "WOMP WOMP!", RED, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, base, true);
+		return new Drop(item, name, nameColor, "WOMP WOMP!", RED, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, source, true, context);
 	}
 
-	public Drop withChance(double percent, String magicFindText) {
-		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFindText, origin, lootshare, meter, helped, stack, label, percent, deleted);
+	public Drop withSource(Source from) {
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, stack, label, from, deleted, context);
+	}
+
+	/** Adds what another message told about it. */
+	public Drop withContext(String text, String magicFindText) {
+		return new Drop(item, name, nameColor, title, titleColor, dropClass, quantity, magicFindText != null ? magicFindText : magicFind, origin, lootshare, meter, helped,
+				stack, label, source, deleted, context.isEmpty() ? text : context + "\n" + text);
 	}
 
 	/** The chance of this drop in percent with the Magic Find it had, or 0 when it is not known or it came from the RNG Meter. */
 	public double chance() {
-		double percent = base > 0 ? base : item != null ? item.chance() : 0;
-		return percent <= 0 || meter ? 0 : MagicFind.chance(item, percent, MagicFind.parse(magicFind));
+		return meter ? 0 : baseChance().withMagicFind(MagicFind.parse(magicFind));
+	}
+
+	/** Its source, or the best one of the item when that is not known. */
+	private Source baseChance() {
+		return source != null ? source : item == null || item.note() != null || Sources.of(item).isEmpty()
+				? new Source(item == null ? 0 : item.chance(), List.of(), null, List.of(), 0, Source.Stat.MAGIC_FIND) : Sources.of(item).getFirst();
+	}
+
+	/** Where it came from, for example "King Minos", otherwise its category. Null when neither is known. */
+	public String from() {
+		return source != null && source.single() ? source.label() : item != null ? item.category().name() : null;
 	}
 
 	public Drop identified(RngItem found, ItemStack real) {
-		return new Drop(found, found.name(), found.rarityColor(), title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, base, deleted);
+		return new Drop(found, found.name(), found.rarityColor(), title, titleColor, dropClass, quantity, magicFind, origin, lootshare, meter, helped, real, label, source, deleted, context);
 	}
 
 	public ItemStack icon() {
