@@ -17,6 +17,7 @@ import com.brolikefrfr.skyblockrngs.client.detection.rewards.HelmetRoll;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.RewardProcessor;
 import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
+import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
@@ -210,6 +211,8 @@ public final class DropDetector {
 		if (config.settings.on(Settings.DEBUG)) {
 			SkyblockRNGs.LOGGER.info("[debug] {}", lastDecision);
 		}
+
+		Checklist.INSTANCE.add(drop);
 
 		if (!drop.deleted() && (reason == null || reason.equals(DropFilter.CHEAP))) {
 			History.INSTANCE.add(drop, price);

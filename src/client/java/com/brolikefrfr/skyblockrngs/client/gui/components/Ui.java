@@ -424,6 +424,17 @@ public final class Ui {
 		return clicked(x, y, 24, 12);
 	}
 
+	private static final String[] CHECK = {".......##", "......##.", "##...##..", ".##.##...", "..###....", "...#....."};
+
+	/** Only draws the box, so that the whole row around it can be clicked. */
+	public void checkbox(boolean on, int x, int y) {
+		Shapes.panel(g, x, y, 14, 14, 4, on ? Theme.ACCENT_2 : Theme.FIELD, on ? Theme.ACCENT_2 : Theme.FAINT);
+
+		if (on) {
+			pixels(CHECK, x + 2, y + 4, 0xFF17171D);
+		}
+	}
+
 	/** @return the new value, or NaN when it did not change */
 	public double slider(String id, double value, double min, double max, double step, int x, int y, int w) {
 		boolean active = drag("s/" + id, x - 2, y, w + 4, 12);

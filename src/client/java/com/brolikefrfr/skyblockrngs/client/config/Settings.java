@@ -95,7 +95,7 @@ public final class Settings {
 	public static final Option PRICE_UNKNOWN = SET.toggle("price.unknown", "Show unknown prices", false, "Shows \"Unknown\" instead of hiding the price.");
 	public static final Option PRICE_REFRESH = SET.num("price.refresh", "Refresh (minutes)", 15, 5, 240, 5, "How long prices are kept.");
 
-	public static final Option HISTORY = SET.at("Advanced", "History").toggle("history.enabled", "Keep drop history", true, "Saved only on this computer. Tests are never counted.");
+	public static final Option HISTORY = SET.at("Advanced", "History").toggle("history.enabled", "Keep drop history", true, "Saved only on this computer. Tests are never counted. The checklist counts your drops either way.");
 	public static final Option HISTORY_LIMIT = SET.num("history.limit", "Drops to keep", 100, 10, 100, 10, "The oldest drops are removed first.");
 	public static final Option KEYFRAME_EDITOR = SET.at("Advanced", "Tools").toggle("ui.keyframes", "Keyframe editor", false, "Adds the keyframe editor to Animation Studio.");
 

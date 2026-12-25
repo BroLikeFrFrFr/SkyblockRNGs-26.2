@@ -22,11 +22,15 @@ import com.brolikefrfr.skyblockrngs.client.config.StyleOptions;
 import com.brolikefrfr.skyblockrngs.client.config.Values;
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.detection.Helmet;
+import com.brolikefrfr.skyblockrngs.client.gui.ChecklistMenuScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.ChecklistScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
+import com.brolikefrfr.skyblockrngs.client.gui.UiScreen;
+import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
@@ -85,6 +89,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			chances(context);
 			hudEditor(context);
 			itemList(context);
+			checklists(context, world);
 			sizes(context);
 			hypixelPack(context);
 		}
@@ -901,6 +906,101 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.waitForScreen(null);
 	}
 
+	/** Both checklists with real clicks, a real drop, and the small screen that leads to them. */
+	private static void checklists(ClientGameTestContext context, TestSingleplayerContext world) {
+		RngItem heart = Registry.find("warden_heart");
+		RngItem dye = Registry.find("celeste_dye");
+		int before = read(context, () -> Checklist.INSTANCE.count(heart));
+		check(before > 0, "the drops from before are counted");
+		command(context, "srng test warden_heart");
+		context.waitFor(client -> QUEUE.current() != null);
+		clear(context);
+		check(read(context, () -> Checklist.INSTANCE.count(heart)) == before, "previews are not counted");
+		context.getInput().resizeWindow(1920, 1080);
+		command(context, "srng checklist");
+		context.waitForScreen(ChecklistScreen.class);
+		context.waitTicks(4);
+		check(context.computeOnClient(client -> !((ChecklistScreen) client.gui.screen()).unique()), "the one with numbers");
+		context.takeScreenshot("checklist");
+		choose(context, "Checklist category", "Dyes");
+		check(context.computeOnClient(client -> locate(client.gui.screen(), "count warden_heart") == null && locate(client.gui.screen(), "count celeste_dye") != null), "only dyes");
+		choose(context, "Checklist sub category", "Mythological Ritual");
+		context.takeScreenshot("checklist-dyes");
+		choose(context, "Checklist category", "All categories");
+		click(context, "Find an item");
+		context.getInput().typeChars("warden");
+		context.waitTicks(3);
+		context.takeScreenshot("checklist-search");
+		check(context.computeOnClient(client -> locate(client.gui.screen(), "count warden_heart") != null && locate(client.gui.screen(), "count celeste_dye") == null), "the search works");
+		context.runOnClient(client -> client.gui.setScreen(null));
+
+		// Both follow the style of the menu.
+		for (String style : com.brolikefrfr.skyblockrngs.client.gui.Theme.STYLES) {
+			for (boolean unique : new boolean[] {false, true}) {
+				context.runOnClient(client -> {
+					Config.get().settings.set(Settings.UI_STYLE, style);
+					client.gui.setScreen(new ChecklistScreen(null, unique));
+				});
+				context.waitTicks(4);
+				context.takeScreenshot("checklist-" + style.toLowerCase(java.util.Locale.ROOT) + (unique ? "-unique" : ""));
+			}
+		}
+
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.UI_STYLE);
+			client.gui.setScreen(null);
+		});
+		boolean had = read(context, () -> Checklist.INSTANCE.checked(dye));
+		context.runOnClient(client -> Checklist.INSTANCE.automatic(false));
+		command(context, "srng checklist unique");
+		context.waitForScreen(ChecklistScreen.class);
+		context.waitTicks(4);
+		choose(context, "Checklist category", "Dyes");
+		click(context, "check celeste_dye");
+		check(read(context, () -> Checklist.INSTANCE.checked(dye)) != had, "a click changes the box");
+		context.takeScreenshot("checklist-unique-dyes");
+		click(context, "check celeste_dye");
+		check(read(context, () -> Checklist.INSTANCE.checked(dye)) == had, "and back");
+		choose(context, "Checklist category", "All categories");
+		click(context, "Check automatically");
+		check(read(context, () -> Checklist.INSTANCE.automatic() && Checklist.INSTANCE.checked(heart)), "earlier drops are checked");
+		context.waitTicks(10);
+		context.takeScreenshot("checklist-unique");
+
+		// A real drop while the list is open.
+		context.runOnClient(client -> {
+			Checklist.INSTANCE.toggle(heart);
+			Config.get().settings.set(Settings.ONLY_SKYBLOCK, false);
+		});
+		tell(world, "\"RARE DROP! Warden Heart\"");
+		context.waitFor(client -> Checklist.INSTANCE.checked(heart) && Checklist.INSTANCE.count(heart) == before + 1, 60);
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.ONLY_SKYBLOCK);
+			Checklist.INSTANCE.automatic(false);
+			client.gui.setScreen(null);
+		});
+		clear(context);
+
+		for (String name : List.of("snrg", "srng")) {
+			command(context, name + " checklists");
+			context.waitForScreen(ChecklistMenuScreen.class);
+			context.waitTicks(4);
+			context.takeScreenshot("checklists");
+			boolean unique = name.equals("srng");
+			point(context, unique ? "Unique checklist" : "Checklist");
+			context.waitTicks(8);
+			context.takeScreenshot("checklists-hover");
+			click(context, unique ? "Unique checklist" : "Checklist");
+			context.waitForScreen(ChecklistScreen.class);
+			check(context.computeOnClient(client -> ((ChecklistScreen) client.gui.screen()).unique()) == unique, "each button opens its own list");
+			context.waitTicks(3);
+			click(context, "Close");
+			context.waitForScreen(ChecklistMenuScreen.class);
+			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.waitForScreen(null);
+		}
+	}
+
 	/** Runs only when a local copy of the pack was put into the resourcepacks folder. It is not part of the mod. */
 	private static void hypixelPack(ClientGameTestContext context) {
 		String pack = "file/Hypixel SkyBlock.zip";
@@ -943,7 +1043,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 	private static double[] locate(net.minecraft.client.gui.screens.Screen screen, String label) {
 		return screen instanceof RngsScreen menu ? menu.locate(label) : screen instanceof HudEditorScreen editor ? editor.locate(label)
-				: screen instanceof ItemListScreen list ? list.locate(label) : null;
+				: screen instanceof ItemListScreen list ? list.locate(label) : screen instanceof UiScreen other ? other.locate(label) : null;
 	}
 
 	private static void point(ClientGameTestContext context, String label) {

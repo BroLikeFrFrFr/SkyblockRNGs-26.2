@@ -47,7 +47,8 @@ public final class History {
 		}
 	}
 
-	private final ExecutorService writer = Executors.newSingleThreadExecutor(task -> {
+	/** Saves in the background, one file after the other. */
+	static final ExecutorService WRITER = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "SkyblockRNGs history");
 		thread.setDaemon(true);
 		return thread;
@@ -113,7 +114,7 @@ public final class History {
 	private void save() {
 		List<Entry> copy = List.copyOf(entries);
 		Path target = file();
-		writer.execute(() -> {
+		WRITER.execute(() -> {
 			JsonObject json = new JsonObject();
 			json.addProperty("version", 1);
 			JsonArray drops = new JsonArray();

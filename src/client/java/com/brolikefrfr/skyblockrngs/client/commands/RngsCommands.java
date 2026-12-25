@@ -24,10 +24,13 @@ import com.brolikefrfr.skyblockrngs.client.detection.chat.ChatMessage;
 import com.brolikefrfr.skyblockrngs.client.detection.chat.RewardParser;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
+import com.brolikefrfr.skyblockrngs.client.gui.ChecklistMenuScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.ChecklistScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
+import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.Category;
@@ -54,12 +57,14 @@ import net.minecraft.util.Util;
 
 /** Commands that exist only on the client. Nothing typed here is sent to the server. */
 public final class RngsCommands {
-	public static final List<String> NAMES = List.of("skyblockrngs", "srng", "sbrng", "srngs");
+	/** The last one is a common typo. */
+	public static final List<String> NAMES = List.of("skyblockrngs", "srng", "sbrng", "srngs", "snrg");
 	/** Groups for test commands, in the order shown by help. */
 	public static final List<String> GROUPS = List.of("all", "enabled", "favourites", "dyes", "slayer", "blaze", "enderman", "revenant", "wolf", "spider",
 			"vampire", "diana", "mining", "farming", "fishing", "foraging", "dungeons", "kuudra", "crimson", "dragons", "events", "pets", "books");
 	private static final List<String> SLAYERS = List.of("blaze", "enderman", "revenant", "wolf", "spider", "vampire");
 	private static final List<String> HELP = List.of("/srng - open the menu", "/srng items - every item with its picture, click one to test it",
+			"/srng checklist - how many of every item you dropped", "/srng checklist unique - check off the items you have",
 			"/srng test <item> - preview one drop",
 			"/srng test random [dye|slayer] - preview a random drop", "/srng test all|enabled|favourites|dyes|slayer|<category>|pets|books - preview a list",
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
@@ -96,6 +101,9 @@ public final class RngsCommands {
 					return 1;
 				}))
 				.then(literal("items").executes(c -> open(() -> new ItemListScreen(null))))
+				.then(literal("checklist").executes(c -> open(() -> new ChecklistScreen(null, false)))
+						.then(literal("unique").executes(c -> open(() -> new ChecklistScreen(null, true)))))
+				.then(literal("checklists").executes(c -> open(() -> new ChecklistMenuScreen(null))))
 				.then(test())
 				.then(literal("enable").then(item(i -> rule(i, r -> r.enabled = true, " will always be shown."))))
 				.then(literal("disable").then(item(i -> rule(i, r -> r.enabled = false, " will not be shown."))))
@@ -117,6 +125,7 @@ public final class RngsCommands {
 					Config.get().load();
 					Calculator.reload();
 					History.INSTANCE.load();
+					Checklist.INSTANCE.load(History.INSTANCE.newest());
 					Sounds.refresh();
 					return say(c, "Settings, presets, sounds and history were read again.");
 				}))

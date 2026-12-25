@@ -9,10 +9,17 @@ A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel
 - Diamond trophy fish and trophy frogs play the animation too. The other tiers do not.
 - Works with the High Class Archfiend Helmet: a doubled drop shows how many you got, and a deleted one can say so. See [Settings](#settings).
 - Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
+- Checklists of every item: one with how many you dropped, and one to check off what you have. See [Checklists](#checklists).
 - Everything can be changed: timing, movement, effects, text, sounds and position, for all drops, for one source or for one item.
 - Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves, sends messages or changes what is sent to the server, and it collects nothing.
 
 Feel free to share the mod if you enjoy it but i am personally not promoting it just a fun project.
+
+## New in 1.0.4
+
+- `/srng checklist` shows every item with how many you dropped.
+- `/srng checklist unique` has a box to check for every item you have. It can also check them by itself.
+- `/srng checklists` opens a small screen with a button for each one.
 
 ## Install
 
@@ -25,17 +32,20 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.3+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.4+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
 
-`/skyblockrngs`, `/srng`, `/sbrng` and `/srngs` all do the same. Tab completes everything. Nothing you type here is sent to the server.
+`/skyblockrngs`, `/srng`, `/sbrng`, `/srngs` and `/snrg` all do the same. Tab completes everything. Nothing you type here is sent to the server.
 
 | Command | What it does |
 | --- | --- |
 | `/srng` | Opens the menu |
 | `/srng items` | Shows every item with its picture. Click one to play it |
+| `/srng checklist` | Shows how many of every item you dropped |
+| `/srng checklist unique` | Lets you check off the items you have |
+| `/srng checklists` | Two buttons, one for each checklist |
 | `/srng test <item>` | Previews a drop, for example `chimera` or `mythological_dye` |
 | `/srng test random`, `random dye`, `random slayer` | Previews a random drop |
 | `/srng test all`, `enabled`, `favourites`, `dyes`, `slayer`, `pets`, `books` | Previews a list |
@@ -86,6 +96,15 @@ The **Miscellaneous** page has two small displays, which `/srng guis` can move:
 
 - **Item cooldowns:** sees which item you hold and counts down the seconds of its ability.
 - **Ragnarock:** shows how much Strength you gained and how long it lasts.
+
+## Checklists
+
+Both have a search, categories and sub categories, and use the menu style you chose.
+
+- `/srng checklist` counts every real drop the mod sees, also the ones that play no animation. Previews and drops that the High Class Archfiend Helmet deletes do not count. Unlike the history, which keeps your last 100 drops, it never forgets any.
+- `/srng checklist unique` has a box for every item. Click an item to check it. With **Check automatically** at the bottom, the mod checks an item by itself when it sees you get it.
+
+The mod can only count drops from after you installed it. When you update from an older version, the numbers start with the drops in your history.
 
 ## Prices and chances
 

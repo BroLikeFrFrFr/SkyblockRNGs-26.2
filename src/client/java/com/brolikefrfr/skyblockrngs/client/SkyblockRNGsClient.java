@@ -8,6 +8,7 @@ import com.brolikefrfr.skyblockrngs.client.commands.RngsCommands;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.detection.DropDetector;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
+import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.misc.MiscHud;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
@@ -40,6 +41,7 @@ public class SkyblockRNGsClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		Config.get().load();
 		History.INSTANCE.load();
+		Checklist.INSTANCE.load(History.INSTANCE.newest());
 		KeyMappingHelper.registerKeyMapping(OPEN_KEY);
 		KeyMappingHelper.registerKeyMapping(SKIP_KEY);
 		PictureInPictureRendererRegistry.register(context -> new ItemRenderer());
