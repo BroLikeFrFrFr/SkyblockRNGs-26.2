@@ -73,6 +73,11 @@ public class RngsClientGameTest implements FabricClientGameTest {
 				return;
 			}
 
+			if (Boolean.getBoolean("rngs.speed")) {
+				listSpeed(context);
+				return;
+			}
+
 			reveals(context);
 			commands(context);
 			detection(context, world);
@@ -85,6 +90,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			sections(context);
 			customSounds(context);
 			performance(context);
+			listSpeed(context);
 			menu(context);
 			chances(context);
 			hudEditor(context);
@@ -282,6 +288,10 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		for (String other : List.of("help", "list", "list dyes", "list enabled", "list disabled", "preset list", "history", "stats", "debug", "version",
 				"test sound entity.experience_orb.pickup", "test random", "test random dye", "test random slayer")) {
 			command(context, "srng " + other);
+		}
+
+		for (String equation : List.of("calc 1.5m * 3 + 20k", "calc 200 + 10%", "calc 1 / 0", "calc")) {
+			command(context, equation);
 		}
 
 		context.waitTicks(5);
@@ -878,6 +888,38 @@ public class RngsClientGameTest implements FabricClientGameTest {
 				check(best < 2_000_000, "a frame should take far less than 2 ms");
 			}
 		});
+	}
+
+	/** The big lists. The game compares every new shape with all others, so many small ones get slow quickly. */
+	private static void listSpeed(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+
+		for (var screen : java.util.Map.<String, Supplier<net.minecraft.client.gui.screens.Screen>>of("Checklist", () -> new ChecklistScreen(null, false),
+				"Unique checklist", () -> new ChecklistScreen(null, true), "Item list", () -> new ItemListScreen(null)).entrySet()) {
+			context.runOnClient(client -> client.gui.setScreen(screen.getValue().get()));
+			context.waitTicks(3);
+			context.runOnClient(client -> {
+				long best = Long.MAX_VALUE;
+
+				for (int round = 0; round < 10; round++) {
+					long start = System.nanoTime();
+
+					for (int i = 0; i < 20; i++) {
+						client.gui.screen().extractRenderState(new GuiGraphicsExtractor(client, new GuiRenderState(), 0, 0), 0, 0, 0);
+					}
+
+					best = Math.min(best, (System.nanoTime() - start) / 20);
+				}
+
+				System.out.println("[perf] " + screen.getKey() + ": " + best / 1000 + " microseconds per frame");
+				check(best < 5_000_000, screen.getKey() + " should take far less than 5 ms");
+				client.gui.setScreen(null);
+			});
+			context.waitForScreen(null);
+		}
+
+		context.getInput().resizeWindow(1280, 720);
 	}
 
 	private static ItemListScreen openList(ClientGameTestContext context) {

@@ -137,12 +137,18 @@ public final class Checklist {
 	}
 
 	private void save() {
-		JsonObject json = new JsonObject();
-		json.addProperty("version", 1);
-		json.addProperty("automatic", automatic);
-		json.add("dropped", JsonFiles.GSON.toJsonTree(dropped));
-		json.add("checked", JsonFiles.GSON.toJsonTree(checked));
+		// Only the copies are made here, so that a click never waits for the file.
+		Map<String, Integer> counts = new TreeMap<>(dropped);
+		Set<String> boxes = new TreeSet<>(checked);
+		boolean on = automatic;
 		Path target = file();
-		History.WRITER.execute(() -> JsonFiles.write(target, json));
+		History.WRITER.execute(() -> {
+			JsonObject json = new JsonObject();
+			json.addProperty("version", 1);
+			json.addProperty("automatic", on);
+			json.add("dropped", JsonFiles.GSON.toJsonTree(counts));
+			json.add("checked", JsonFiles.GSON.toJsonTree(boxes));
+			JsonFiles.write(target, json);
+		});
 	}
 }

@@ -20,6 +20,8 @@ Feel free to share the mod if you enjoy it but i am personally not promoting it 
 - `/srng checklist` shows every item with how many you dropped.
 - `/srng checklist unique` has a box to check for every item you have. It can also check them by itself.
 - `/srng checklists` opens a small screen with a button for each one.
+- `/calc <equation>` does maths, for example `/calc 1.5m * 3 + 20k`.
+- The checklists and the item list are much faster, and checking an item reacts right away.
 
 ## Install
 
@@ -62,6 +64,7 @@ In Prism Launcher:
 | `/srng toggle`, `reload`, `version`, `help` | |
 | `/srng debug` | Shows what was detected last, and why it was shown or hidden |
 | `/srng debug simulate <message>` | Reads a message as if the server had sent it. Write colours as `&6` |
+| `/calc <equation>` | Does maths: `+ - * / ^`, brackets, percent, `sqrt`, and numbers like `20k`, `1.5m` or `2b` |
 
 Previews say **TEST** at the top of the screen and do not count as drops.
 

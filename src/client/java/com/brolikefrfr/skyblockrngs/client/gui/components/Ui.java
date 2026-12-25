@@ -374,23 +374,6 @@ public final class Ui {
 			"\u25E8", new String[] {"#########", "#....####", "#....####", "#....####", "#....####", "#....####", "#########"},
 			"\u2605", new String[] {"....#....", "...###...", "...###...", "#########", ".#######.", "..#####..", "..#####..", ".###.###.", ".#.....#."});
 
-	private void pixels(String[] rows, int x, int y, int color) {
-		for (int row = 0; row < rows.length; row++) {
-			for (int start = 0; start < rows[row].length(); start++) {
-				if (rows[row].charAt(start) == '#') {
-					int end = start;
-
-					while (end < rows[row].length() && rows[row].charAt(end) == '#') {
-						end++;
-					}
-
-					g.fill(x + start, y + row, x + end, y + row + 1, color);
-					start = end;
-				}
-			}
-		}
-	}
-
 	public boolean icon(String symbol, String name, int x, int y, int size, int color) {
 		boolean over = hover(x, y, size, size);
 
@@ -403,7 +386,7 @@ public final class Ui {
 		if (rows == null) {
 			text(symbol, x + (size - font.width(symbol) + 1) / 2, y + (size - 8) / 2, over ? Theme.TEXT : color);
 		} else {
-			pixels(rows, x + (size - rows[0].length()) / 2, y + (size - rows.length) / 2, over ? Theme.TEXT : color);
+			Shapes.pixels(g, rows, x + (size - rows[0].length()) / 2, y + (size - rows.length) / 2, over ? Theme.TEXT : color);
 		}
 
 		tip(x, y, size, size, name);
@@ -431,7 +414,7 @@ public final class Ui {
 		Shapes.panel(g, x, y, 14, 14, 4, on ? Theme.ACCENT_2 : Theme.FIELD, on ? Theme.ACCENT_2 : Theme.FAINT);
 
 		if (on) {
-			pixels(CHECK, x + 2, y + 4, 0xFF17171D);
+			Shapes.pixels(g, CHECK, x + 2, y + 4, 0xFF17171D);
 		}
 	}
 

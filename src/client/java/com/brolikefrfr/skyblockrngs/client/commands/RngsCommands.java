@@ -70,13 +70,17 @@ public final class RngsCommands {
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
 			"/srng test doubled|deleted <item> - preview what the High Class Archfiend Helmet does", "/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
 			"/srng list [dyes|enabled|disabled]", "/srng preset list|apply <name>|save <name>", "/srng guis - move everything around on the screen",
-			"/srng toggle|reload|history|stats|debug|version");
+			"/srng toggle|reload|history|stats|debug|version", "/calc <equation> - do maths, for example /calc 1.5m * 3 + 20k");
 
 	private RngsCommands() {
 	}
 
 	public static void register() {
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registries) -> NAMES.forEach(name -> dispatcher.register(root(name))));
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registries) -> {
+			NAMES.forEach(name -> dispatcher.register(root(name)));
+			dispatcher.register(literal("calc").executes(c -> fail(c, "Write an equation behind it, like /calc 5 * (20 + 3) or /calc 1.5m / 20k."))
+					.then(argument("equation", StringArgumentType.greedyString()).executes(RngsCommands::calc)));
+		});
 	}
 
 	public static List<RngItem> group(String name) {
@@ -309,6 +313,16 @@ public final class RngsCommands {
 		}
 
 		return say(c, preview(d.withLabel("TEST")));
+	}
+
+	private static int calc(CommandContext<FabricClientCommandSource> c) {
+		String equation = StringArgumentType.getString(c, "equation").strip();
+
+		try {
+			return say(c, equation + " = " + Equation.format(Equation.solve(equation)));
+		} catch (Equation.Mistake e) {
+			return fail(c, e.getMessage());
+		}
 	}
 
 	private static int open(Supplier<net.minecraft.client.gui.screens.Screen> screen) {

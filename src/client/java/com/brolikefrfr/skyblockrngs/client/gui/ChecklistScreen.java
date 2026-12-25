@@ -50,7 +50,7 @@ public final class ChecklistScreen extends UiScreen {
 
 		String text = query.toLowerCase(Locale.ROOT).strip();
 		List<RngItem> items = Registry.all().stream()
-				.filter(i -> section.matches(i) && (i.name() + " " + i.id()).toLowerCase(Locale.ROOT).contains(text)).toList();
+				.filter(i -> section.matches(i) && (text.isEmpty() || (i.name() + " " + i.id()).toLowerCase(Locale.ROOT).contains(text))).toList();
 		int top = y + 32;
 		int bottom = y + h - 22;
 		int inner = w - 24;
@@ -99,6 +99,12 @@ public final class ChecklistScreen extends UiScreen {
 
 	private void cell(RngItem item, int x, int y, int w) {
 		Checklist list = Checklist.INSTANCE;
+
+		// Before drawing, so that the box changes in this very frame.
+		if (unique && ui.clicked(x, y, w, ROW - 2)) {
+			list.toggle(item);
+		}
+
 		int count = unique ? 0 : list.count(item);
 		boolean done = unique ? list.checked(item) : count > 0;
 		boolean over = unique && ui.hover(x, y, w, ROW - 2);
@@ -116,9 +122,5 @@ public final class ChecklistScreen extends UiScreen {
 		}
 
 		ui.checkbox(done, x + w - side - 6, y + 4);
-
-		if (ui.clicked(x, y, w, ROW - 2)) {
-			list.toggle(item);
-		}
 	}
 }
