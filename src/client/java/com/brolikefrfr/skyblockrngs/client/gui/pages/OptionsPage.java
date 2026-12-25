@@ -53,6 +53,11 @@ public final class OptionsPage extends Page {
 	}
 
 	@Override
+	public boolean wantsPreview() {
+		return !title.equals(Settings.MISC);
+	}
+
+	@Override
 	public int draw(RngsScreen screen, Ui ui, int x, int y, int w) {
 		int at = y;
 
@@ -175,8 +180,8 @@ public final class OptionsPage extends Page {
 				ui.dropdown("Line", textSection, StyleOptions.TEXTS.stream().map(t -> t.title).toList(), x + 46, y, Math.min(170, w - 60), 17, v -> textSection = v);
 				return 23;
 			}
-			case "Appearance" -> {
-				if (ui.button("Move things on the screen", x, y, Math.min(180, w), 18, true, "Opens the HUD editor, where everything can be dragged.")) {
+			case "Appearance", Settings.MISC -> {
+				if (ui.button("Move things on the screen", x, y, Math.min(180, w), 18, true, "Opens the editor, where everything can be dragged. The same as /srng guis.")) {
 					screen.client().gui.setScreen(new HudEditorScreen(screen, screen.scope()));
 				}
 

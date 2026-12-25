@@ -9,6 +9,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.detection.DropDetector;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.history.History;
+import com.brolikefrfr.skyblockrngs.client.misc.MiscHud;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.rendering.ItemRenderer;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -43,6 +44,7 @@ public class SkyblockRNGsClient implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(SKIP_KEY);
 		PictureInPictureRendererRegistry.register(context -> new ItemRenderer());
 		HudElementRegistry.addLast(SkyblockRNGs.id("reveal"), AnimationQueue.INSTANCE::draw);
+		MiscHud.register();
 		DropDetector.register();
 		RngsCommands.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SkyblockRNGsClient::tick);

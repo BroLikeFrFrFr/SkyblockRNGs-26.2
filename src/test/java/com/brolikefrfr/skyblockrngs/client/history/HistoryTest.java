@@ -49,6 +49,29 @@ class HistoryTest {
 	}
 
 	@Test
+	void singleDropsCanBeDeleted() {
+		for (int i = 0; i < 4; i++) {
+			history.add(drop(false), 100d * i);
+		}
+
+		List<History.Entry> all = history.newest();
+		history.remove(List.of(all.get(1)));
+		assertEquals(List.of(300d, 100d, 0d), history.newest().stream().map(History.Entry::price).toList());
+		history.remove(List.of(all.get(0), all.get(3)));
+		assertEquals(List.of(100d), history.newest().stream().map(History.Entry::price).toList());
+		history.remove(List.of(all.get(0)));
+		assertEquals(1, history.totalDrops(), "deleting twice changes nothing");
+	}
+
+	@Test
+	void equalDropsAreDeletedOneByOne() {
+		history.add(drop(false), null);
+		history.add(drop(false), null);
+		history.remove(List.of(history.newest().getFirst()));
+		assertEquals(1, history.totalDrops());
+	}
+
+	@Test
 	void respectsTheSwitchAndTheLimit() {
 		Config.get().settings.set(Settings.HISTORY, false);
 		history.add(drop(false), null);

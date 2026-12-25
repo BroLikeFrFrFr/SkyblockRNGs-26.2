@@ -10,6 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.brolikefrfr.skyblockrngs.client.detection.chat.StyledText;
+import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
 import com.brolikefrfr.skyblockrngs.client.registry.Source;
 import com.brolikefrfr.skyblockrngs.client.registry.Sources;
@@ -122,6 +123,12 @@ final class Kills {
 		}
 
 		return null;
+	}
+
+	/** The book that a mob dropped which just died, when it can only be that one. Otherwise null, because it is never guessed. */
+	RngItem onlyBook(long now) {
+		List<RngItem> books = Registry.all().stream().filter(i -> i.kind() == RngItem.Kind.BOOK && source(i, now) != null).toList();
+		return books.size() == 1 && Registry.withoutCommonBooks(books.getFirst().category()) ? books.getFirst() : null;
 	}
 
 	private static boolean isMob(LivingEntity entity) {

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -16,6 +17,7 @@ import com.brolikefrfr.skyblockrngs.client.config.Values;
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
 import com.brolikefrfr.skyblockrngs.client.gui.components.OptionRow;
 import com.brolikefrfr.skyblockrngs.client.gui.components.Ui;
+import com.brolikefrfr.skyblockrngs.client.misc.MiscHud;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
 import com.brolikefrfr.skyblockrngs.client.util.Shapes;
@@ -35,8 +37,32 @@ public final class HudEditorScreen extends Screen {
 	private static final int GRID = 10;
 	private static final float SNAP = 4;
 
-	/** A movable part, in menu pixels. {@code text} is null for the item with everything attached to it. */
-	private record Part(String name, TextOptions text, float x, float y, float w, float h) {
+	/**
+	 * A movable part, in menu pixels. {@code text} is null for the item with everything attached to it, and for the displays
+	 * from the page Miscellaneous, which are {@code hud}.
+	 */
+	private record Part(String name, TextOptions text, MiscHud.Part hud, float x, float y, float w, float h) {
+		Option optionX() {
+			return hud != null ? hud.x : text != null ? text.x : StyleOptions.POS_X;
+		}
+
+		Option optionY() {
+			return hud != null ? hud.y : text != null ? text.y : StyleOptions.POS_Y;
+		}
+
+		Option optionSize() {
+			return hud != null ? hud.size : text != null ? text.size : StyleOptions.ITEM_SIZE;
+		}
+
+		/** Null when it cannot be locked. */
+		Option lock() {
+			return hud != null ? null : text != null ? text.locked : StyleOptions.ITEM_LOCKED;
+		}
+
+		/** Where its options are read from. The displays do not belong to a style. */
+		Values values(Values style) {
+			return hud != null ? Config.get().settings : style;
+		}
 	}
 
 	private final Screen parent;
@@ -75,7 +101,7 @@ public final class HudEditorScreen extends Screen {
 		float centerY = virtualH * (0.5f + style.num(StyleOptions.POS_Y));
 		float size = style.num(StyleOptions.ITEM_SIZE) * unit;
 		List<Part> parts = new ArrayList<>();
-		parts.add(new Part("Item", null, centerX - size / 2, centerY - size / 2, size, size));
+		parts.add(new Part("Item", null, null, centerX - size / 2, centerY - size / 2, size, size));
 
 		for (TextOptions text : StyleOptions.TEXTS) {
 			if (style.on(text.enabled)) {
@@ -90,11 +116,28 @@ public final class HudEditorScreen extends Screen {
 					case "Right" -> x - w;
 					default -> x - w / 2;
 				};
-				parts.add(new Part(text.title, text, left, y - h / 2, w, h));
+				parts.add(new Part(text.title, text, null, left, y - h / 2, w, h));
 			}
 		}
 
+		for (MiscHud.Part hud : huds()) {
+			Values settings = Config.get().settings;
+			float[] area = MiscHud.size(font, hud);
+			float w = area[0] * virtualH / Playback.HEIGHT;
+			float h = area[1] * virtualH / Playback.HEIGHT;
+			parts.add(new Part(hud.title, null, hud, virtualW * (0.5f + settings.num(hud.x)) - w / 2, virtualH * (0.5f + settings.num(hud.y)) - h / 2, w, h));
+		}
+
 		return parts;
+	}
+
+	/** The displays that are turned on. While the style of one item or category is edited, only that is shown. */
+	private List<MiscHud.Part> huds() {
+		return scope != Scope.GLOBAL ? List.of() : Stream.of(MiscHud.Part.values()).filter(p -> Config.get().settings.on(p.enabled)).toList();
+	}
+
+	private Values target(Part part) {
+		return part.hud != null ? Config.get().settings : scope.target();
 	}
 
 	@Override
@@ -124,6 +167,8 @@ public final class HudEditorScreen extends Screen {
 		graphics.pose().pushMatrix();
 		graphics.pose().identity();
 		playback.draw(graphics, 0, 0, width, height);
+		graphics.nextStratum();
+		huds().forEach(hud -> MiscHud.draw(graphics, font, hud, width, height, true));
 		graphics.pose().popMatrix();
 		graphics.nextStratum();
 		List<Part> parts = parts(style);
@@ -166,7 +211,7 @@ public final class HudEditorScreen extends Screen {
 	}
 
 	private static boolean locked(Values style, Part part) {
-		return style.on(part.text == null ? StyleOptions.ITEM_LOCKED : part.text.locked);
+		return part.lock() != null && style.on(part.lock());
 	}
 
 	private int panelX() {
@@ -218,7 +263,6 @@ public final class HudEditorScreen extends Screen {
 
 	/** Moves everything that is selected and not locked, by menu pixels. */
 	private void nudge(Values style, List<Part> parts, float dx, float dy, boolean snapping) {
-		Values target = scope.target();
 		float unit = unit(style);
 		guideX = false;
 		guideY = false;
@@ -237,12 +281,13 @@ public final class HudEditorScreen extends Screen {
 				continue;
 			}
 
-			Option optionX = part.text == null ? StyleOptions.POS_X : part.text.x;
-			Option optionY = part.text == null ? StyleOptions.POS_Y : part.text.y;
+			Option optionX = part.optionX();
+			Option optionY = part.optionY();
+			Values target = target(part);
 			float scaleX = part.text == null ? virtualW : unit;
 			float scaleY = part.text == null ? virtualH : unit;
-			float x = style.num(optionX) * scaleX + restX;
-			float y = style.num(optionY) * scaleY + restY;
+			float x = part.values(style).num(optionX) * scaleX + restX;
+			float y = part.values(style).num(optionY) * scaleY + restY;
 
 			float wantedX = x;
 			float wantedY = y;
@@ -288,23 +333,18 @@ public final class HudEditorScreen extends Screen {
 		if (part == null) {
 			ui.text("Click something to select it. Hold Ctrl to select several.", x + 8, y + 8, 344, Theme.MUTED);
 		} else {
-			Option size = part.text == null ? StyleOptions.ITEM_SIZE : part.text.size;
-			Option optionX = part.text == null ? StyleOptions.POS_X : part.text.x;
-			Option optionY = part.text == null ? StyleOptions.POS_Y : part.text.y;
 			ui.text(selected.size() > 1 ? selected.size() + " selected" : part.name, x + 8, y + 8, 84, Theme.ACCENT);
-			number(style, optionX, "X", x + 94, y + 4);
-			number(style, optionY, "Y", x + 150, y + 4);
-			number(style, size, "Size", x + 206, y + 4);
-			Option lock = part.text == null ? StyleOptions.ITEM_LOCKED : part.text.locked;
+			number(style, part, part.optionX(), "X", x + 94, y + 4);
+			number(style, part, part.optionY(), "Y", x + 150, y + 4);
+			number(style, part, part.optionSize(), "Size", x + 206, y + 4);
+			Option lock = part.lock();
 
-			if (ui.button(style.on(lock) ? "Unlock" : "Lock", x + 278, y + 4, 38, 15)) {
+			if (lock != null && ui.button(style.on(lock) ? "Unlock" : "Lock", x + 278, y + 4, 38, 15)) {
 				scope.target().set(lock, !style.on(lock));
 			}
 
 			if (ui.icon("\u21BA", "Reset position", x + 320, y + 4, 15, Theme.ACCENT)) {
-				scope.target().unset(optionX);
-				scope.target().unset(optionY);
-				scope.target().unset(size);
+				List.of(part.optionX(), part.optionY(), part.optionSize()).forEach(target(part)::unset);
 			}
 		}
 
@@ -320,6 +360,7 @@ public final class HudEditorScreen extends Screen {
 			ui.confirm("Put every position and size back?", "Reset", () -> {
 				Values target = scope.target();
 				List.of(StyleOptions.POS_X, StyleOptions.POS_Y, StyleOptions.ITEM_SIZE, StyleOptions.GROUP_SCALE, StyleOptions.ITEM_LOCKED).forEach(target::unset);
+				huds().forEach(p -> List.of(p.x, p.y, p.size).forEach(Config.get().settings::unset));
 				StyleOptions.TEXTS.forEach(t -> List.of(t.x, t.y, t.size, t.anchor, t.align, t.locked).forEach(target::unset));
 			});
 		}
@@ -334,12 +375,12 @@ public final class HudEditorScreen extends Screen {
 		}
 	}
 
-	private void number(Values style, Option option, String label, int x, int y) {
+	private void number(Values style, Part part, Option option, String label, int x, int y) {
 		int labelW = font.width(label) + 4;
 		ui.text(label, x, y + 4, Theme.MUTED);
-		ui.field("hud " + option.id, OptionRow.number(style.num(option)), "", x + labelW, y, 50 - labelW + (label.equals("Size") ? 18 : 0), 15, false, text -> {
+		ui.field("hud " + option.id, OptionRow.number(part.values(style).num(option)), "", x + labelW, y, 50 - labelW + (label.equals("Size") ? 18 : 0), 15, false, text -> {
 			try {
-				scope.target().set(option, Double.parseDouble(text.strip()));
+				target(part).set(option, Double.parseDouble(text.strip()));
 			} catch (NumberFormatException e) {
 				return;
 			}

@@ -54,6 +54,8 @@ public class RngsClientGameTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			// So that everyone can watch. The game still draws in the size of the test.
+			context.runOnClient(client -> client.getWindow().toggleFullScreen());
 			context.getInput().resizeWindow(1280, 720);
 			context.waitTicks(80);
 
@@ -73,6 +75,10 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			mobs(context, world);
 			tiers(context, world);
 			helmet(context, world);
+			trophies(context, world);
+			fullInventory(context, world);
+			misc(context, world);
+			sections(context);
 			customSounds(context);
 			performance(context);
 			menu(context);
@@ -438,7 +444,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 		// A drop that the helmet does not touch.
 		tell(world, heart);
-		context.waitTicks(10);
+		context.waitTicks(4);
 		check(read(context, RngsClientGameTest::showing) == null, "it waits for the helmet");
 		context.waitFor(client -> "warden_heart".equals(showing()));
 		check(read(context, () -> QUEUE.current().drop.quantity()) == 1, "and then plays as usual");
@@ -449,6 +455,196 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			Config.get().settings.unset(Settings.HELMET_DELETED);
 			Config.get().settings.unset(Settings.ONLY_SKYBLOCK);
 		});
+	}
+
+	/** Diamond trophies play like every other drop. The other tiers do nothing. */
+	private static void trophies(ClientGameTestContext context, TestSingleplayerContext world) {
+		// The helmet still counts for a moment after it was taken off.
+		context.waitTicks(45);
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		int before = read(context, History.INSTANCE::totalDrops);
+		String fish = "[{text:\"\uE02A \",color:\"gold\"},{text:\"TROPHY %s! \",color:\"gold\",bold:true},{text:\"You caught \",color:\"white\",bold:false},"
+				+ "{text:\"%s \",color:\"%s\",bold:false},{text:\"%s\",color:\"%s\",bold:true},{text:\"!\",color:\"white\",bold:false}]";
+		tell(world, String.format(fish, "FISH", "Lavahorse", "blue", "GOLD", "gold"));
+		tell(world, String.format(fish, "FROG", "Tree Frog", "dark_purple", "SILVER", "gray"));
+		tell(world, "\"NEW DISCOVERY: Mana Ray DIAMOND\"");
+		context.waitTicks(15);
+		check(read(context, RngsClientGameTest::showing) == null, "only diamond trophies play the animation");
+
+		for (String[] one : new String[][] {{"FISH", "Lavahorse", "blue", "lavahorse_diamond"}, {"FISH", "Golden Fish", "gold", "golden_fish_diamond"},
+				{"FROG", "Tree Frog", "dark_purple", "tree_frog_diamond"}}) {
+			long start = System.nanoTime();
+			tell(world, String.format(fish, one[0], one[1], one[2], "DIAMOND", "aqua"));
+			context.waitFor(client -> one[3].equals(showing()));
+			System.out.println("[speed] " + one[1] + ": " + (System.nanoTime() - start) / 1_000_000 + " ms from the message to the animation");
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("trophy-" + one[3]);
+			clear(context);
+		}
+
+		check(read(context, History.INSTANCE::totalDrops) == before + 3, "three catches are three drops");
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	/** With 36 full slots nothing arrives in the inventory, so everything has to come from the message. */
+	private static void fullInventory(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+
+		for (int slot = 0; slot < 36; slot++) {
+			server(world, "item replace entity @a container." + slot + " with minecraft:bedrock 64");
+		}
+
+		context.waitFor(client -> client.player.getInventory().getFreeSlot() < 0);
+		long start = System.nanoTime();
+		tell(world, "\"INSANE DROP!  (Warden Heart) (+300% Magic Find)\"");
+		context.waitFor(client -> "warden_heart".equals(showing()));
+		System.out.println("[speed] full inventory: " + (System.nanoTime() - start) / 1_000_000 + " ms");
+		clear(context);
+
+		// The message does not say which book, but the mob drops no other.
+		server(world, "execute at @p run summon minecraft:pig ~2 ~ ~ {Tags:[\"mob\"],NoAI:1b,NoGravity:1b}",
+				"execute at @p run summon minecraft:armor_stand ~2 ~1.2 ~ {Tags:[\"mob\"],Marker:1b,Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"[Lv750] Empyrean Minos Inquisitor 1M/1M\u2764\"}");
+		context.waitTicks(15);
+		server(world, "kill @e[tag=mob]");
+		start = System.nanoTime();
+		tell(world, "\"RARE DROP! Enchanted Book (+208% Magic Find)\"");
+		context.waitFor(client -> "chimera_1".equals(showing()));
+		System.out.println("[speed] book with a full inventory: " + (System.nanoTime() - start) / 1_000_000 + " ms");
+		clear(context);
+		server(world, "clear @a");
+		context.waitTicks(3);
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+	}
+
+	private static String hold(String id, String model, String... lore) {
+		return "item replace entity @a weapon.mainhand with minecraft:" + model + "[minecraft:custom_data={id:\"" + id + "\"},minecraft:item_name=\"" + id + "\",minecraft:lore=[\""
+				+ String.join("\",\"", lore) + "\"]]";
+	}
+
+	private static List<com.brolikefrfr.skyblockrngs.client.misc.Cooldowns.Row> cooldowns() {
+		return com.brolikefrfr.skyblockrngs.client.misc.MiscHud.COOLDOWNS.rows(net.minecraft.util.Util.getMillis(), true, true);
+	}
+
+	/** The cooldown of the held item and the Strength of Ragnarock, with real clicks and the messages of the game. */
+	private static void misc(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		context.getInput().lookAt(0, -70);
+		server(world, "execute as @a at @s run tp @s ~ ~ ~ 0 -70", hold("GIANTS_SWORD", "wooden_sword", "Damage: +500", "Ability: Giant's Slam  RIGHT CLICK", "Slam your sword into", "Mana Cost: 100", "Cooldown: 30s"));
+		context.waitFor(client -> cooldowns().size() == 1);
+		check(read(context, () -> cooldowns().getFirst().left()) == 0, "it starts ready");
+		context.waitTicks(3);
+		context.takeScreenshot("cooldown-ready");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		check(read(context, () -> cooldowns().getFirst().left()) == 0, "a left click is not its ability");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.waitTicks(3);
+		long left = read(context, () -> cooldowns().getFirst().left());
+		check(left > 28_000 && left <= 30_000, "the right click starts 30 seconds, not " + left);
+		context.takeScreenshot("cooldown-running");
+
+		// Two abilities, and the sword keeps counting.
+		server(world, hold("GYROKINETIC_WAND", "wooden_hoe", "Ability: Gravity Storm  LEFT CLICK", "Mana Cost: 1,200", "Cooldown: 30s", "", "Ability: Cells Alignment  RIGHT CLICK", "Mana Cost: 220", "Cooldown: 10s"));
+		context.waitFor(client -> cooldowns().size() == 3);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		check(read(context, () -> cooldowns().get(0).left()) > 28_000 && read(context, () -> cooldowns().get(1).left()) == 0, "every click has its own cooldown");
+		context.takeScreenshot("cooldown-three");
+		server(world, "title @a actionbar \"NOT ENOUGH MANA\"");
+		context.waitFor(client -> cooldowns().get(0).left() == 0);
+
+		server(world, hold("RAGNAROCK_AXE", "wooden_axe", "Damage: +200", "Strength: +250", "", "Ability: Ragnarock RIGHT CLICK", "Begin a channel.", "After not taking damage for 3s, gain 1.5x this", "weapon's Strength for 10s.",
+				"Mana Cost: 500", "Cooldown: 20s"));
+		context.waitFor(client -> cooldowns().getFirst().name().equals("Ragnarock"));
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.waitTicks(2);
+		overlay(world, "\u00A7c1,500/1,500\u2764     \u00A7b-500 Mana (\u00A76Ragnarock\u00A7b)     \u00A7a\u00A7lCASTING IN 3s");
+		context.waitTicks(10);
+		context.takeScreenshot("ragnarock-casting");
+		var axe = com.brolikefrfr.skyblockrngs.client.misc.MiscHud.RAGNAROCK;
+		check(read(context, () -> axe.left(net.minecraft.util.Util.getMillis())) == 0, "no Strength before it is cast");
+		overlay(world, "\u00A7a\u00A7lCASTING");
+		context.waitFor(client -> axe.left(net.minecraft.util.Util.getMillis()) > 0);
+		check(read(context, axe::gained).equals("+375 Strength"), "1.5 times the 250 of the weapon, not " + read(context, axe::gained));
+		context.waitTicks(3);
+		context.takeScreenshot("ragnarock-strength");
+		server(world, hold("GIANTS_SWORD", "wooden_sword", "Ability: Giant's Slam  RIGHT CLICK", "Mana Cost: 100", "Cooldown: 30s"));
+		context.waitFor(client -> cooldowns().getFirst().name().equals("Giant's Slam"));
+		check(read(context, () -> axe.left(net.minecraft.util.Util.getMillis())) > 0, "the Strength stays after switching items");
+		context.runOnClient(client -> Config.get().settings.set(Settings.COOLDOWN, false).set(Settings.RAGNAROCK, false));
+		context.waitTicks(3);
+		context.takeScreenshot("misc-off");
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.COOLDOWN);
+			Config.get().settings.unset(Settings.RAGNAROCK);
+			Config.get().settings.unset(Settings.ONLY_SKYBLOCK);
+		});
+		server(world, "clear @a");
+		context.waitTicks(3);
+	}
+
+	private static void overlay(TestSingleplayerContext world, String text) {
+		world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().sendSystemMessage(net.minecraft.network.chat.Component.literal(text), true));
+	}
+
+	/** The same item in several categories, the parts of a category, and deleting drops from the history. */
+	private static void sections(ClientGameTestContext context) {
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		RngsScreen menu = openMenu(context);
+		context.runOnClient(client -> menu.open("Items"));
+		context.waitTicks(3);
+		choose(context, "Item category", "Mythological Ritual");
+		context.waitFor(client -> menu.locate("Chances of Mythological Dye") != null, 40);
+		context.takeScreenshot("sections-diana");
+		choose(context, "Item category", "Dyes");
+		choose(context, "Item sub category", "Mythological Ritual");
+		context.waitFor(client -> menu.locate("Chances of Mythological Dye") != null, 40);
+		check(read(context, () -> menu.locate("Chances of Celeste Dye")) == null, "only this part is listed");
+		context.takeScreenshot("sections-dyes");
+		choose(context, "Item category", "Fishing");
+		click(context, "Item sub category");
+		context.waitTicks(2);
+		context.takeScreenshot("sections-fishing-list");
+		click(context, "choice Lava fishing");
+		context.waitFor(client -> menu.locate("Chances of Burnt Texts") != null, 40);
+		context.takeScreenshot("sections-fishing-lava");
+		choose(context, "Item sub category", "Trophy frogs");
+		context.waitFor(client -> menu.locate("Chances of Common Frog DIAMOND") != null, 40);
+		context.takeScreenshot("sections-fishing-frogs");
+		choose(context, "Item category", "All categories");
+
+		context.runOnClient(client -> menu.open("Drop History"));
+		context.waitTicks(3);
+		context.takeScreenshot("history");
+		int before = read(context, History.INSTANCE::totalDrops);
+		choose(context, "History category", "Fishing");
+		choose(context, "History sub category", "Trophy frogs");
+		context.takeScreenshot("history-frogs");
+		check(read(context, () -> menu.locate("Delete this Lavahorse DIAMOND")) == null, "a fish is not a frog");
+		click(context, "Delete this Tree Frog DIAMOND");
+		context.waitTicks(3);
+		context.takeScreenshot("history-delete");
+		check(read(context, History.INSTANCE::totalDrops) == before, "it asks first");
+		click(context, "Delete");
+		check(read(context, History.INSTANCE::totalDrops) == before - 1, "one drop is gone");
+		choose(context, "History category", "All categories");
+		click(context, "Select this Lavahorse DIAMOND");
+		click(context, "Select this Golden Fish DIAMOND");
+		context.waitTicks(2);
+		context.takeScreenshot("history-selected");
+		click(context, "Delete selected");
+		click(context, "Delete");
+		check(read(context, History.INSTANCE::totalDrops) == before - 3, "two more are gone");
+		check(read(context, () -> History.INSTANCE.newest().stream().noneMatch(e -> e.name().contains("DIAMOND"))), "the right ones are gone");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+	}
+
+	private static void choose(ClientGameTestContext context, String list, String choice) {
+		click(context, list);
+		click(context, "choice " + choice);
 	}
 
 	private static void server(TestSingleplayerContext world, String... commands) {
@@ -783,7 +979,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		RngsScreen menu = openMenu(context);
 
 		for (String page : List.of("Testing", "General", "Animation Studio", "Appearance", "Text", "Effects", "Sounds", "Items", "Filters", "Presets",
-				"Drop History", "Advanced")) {
+				"Drop History", "Advanced", "Miscellaneous")) {
 			click(context, "page " + page);
 			check(page.equals(read(context, menu::page)), "the sidebar should open " + page);
 			context.waitTicks(4);
@@ -798,6 +994,12 @@ public class RngsClientGameTest implements FabricClientGameTest {
 				context.waitTicks(3);
 				context.takeScreenshot("style-" + style.toLowerCase(java.util.Locale.ROOT) + "-" + page.toLowerCase(java.util.Locale.ROOT));
 			}
+
+			click(context, "Menu style");
+			context.waitTicks(2);
+			context.takeScreenshot("style-" + style.toLowerCase(java.util.Locale.ROOT) + "-list");
+			context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+			context.waitTicks(2);
 		}
 
 		context.runOnClient(client -> Config.get().settings.unset(Settings.UI_STYLE));
@@ -929,7 +1131,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 	}
 
 	private static void hudEditor(ClientGameTestContext context) {
-		command(context, "srng editor");
+		command(context, "srng guis");
 		context.waitForScreen(HudEditorScreen.class);
 		context.waitTicks(20);
 		click(context, "Grid off");
@@ -950,6 +1152,30 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Cancel");
 		context.waitForScreen(null);
 		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) == 0, "cancel should put it back");
+
+		// The displays of the page Miscellaneous are in the same editor.
+		command(context, "srng guis");
+		context.waitForScreen(HudEditorScreen.class);
+		context.waitTicks(5);
+
+		for (String part : List.of("Item cooldowns", "Ragnarock Strength")) {
+			point(context, "part " + part);
+			context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.waitTick();
+			context.getInput().moveCursor(-400, part.startsWith("Item") ? 60 : -40);
+			context.waitTicks(2);
+			context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+			context.waitTicks(2);
+		}
+
+		context.takeScreenshot("hud-editor-misc");
+		float moved = read(context, () -> Config.get().settings.num(Settings.COOLDOWN_X));
+		check(moved < -0.15 && moved > -0.35, "dragging should move the cooldowns, but they are at " + moved);
+		check(read(context, () -> Config.get().settings.num(Settings.RAGNAROCK_X)) < -0.15, "and the Strength");
+		check(read(context, () -> Config.get().style.num(StyleOptions.POS_X)) == 0, "the item stays");
+		click(context, "Cancel");
+		context.waitForScreen(null);
+		check(read(context, () -> Config.get().settings.num(Settings.COOLDOWN_X)) == 0, "cancel should put them back too");
 	}
 
 	private static void sizes(ClientGameTestContext context) {

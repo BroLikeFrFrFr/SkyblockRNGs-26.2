@@ -692,5 +692,95 @@
 	],
 	"slayent_ring": [
 		{"chance": 0.15, "mobs": ["Sven Packmaster III", "Sven Packmaster IV", "Sven Packmaster V"]}
+	],
+	"blobfish_diamond": [
+		{"chance": 0.2, "from": "Every Blobfish you catch in lava (trophy fish)"}
+	],
+	"gusher_diamond": [
+		{"chance": 0.2, "from": "Every Gusher you catch in lava (trophy fish)"}
+	],
+	"obfuscated_1_diamond": [
+		{"chance": 0.2, "from": "Every Obfuscated-1 you catch in lava (trophy fish)"}
+	],
+	"steaming_hot_flounder_diamond": [
+		{"chance": 0.2, "from": "Every Steaming-Hot Flounder you catch in lava (trophy fish)"}
+	],
+	"sulphur_skitter_diamond": [
+		{"chance": 0.2, "from": "Every Sulphur Skitter you catch in lava (trophy fish)"}
+	],
+	"flyfish_diamond": [
+		{"chance": 0.2, "from": "Every Flyfish you catch in lava (trophy fish)"}
+	],
+	"obfuscated_2_diamond": [
+		{"chance": 0.2, "from": "Every Obfuscated-2 you catch in lava (trophy fish)"}
+	],
+	"slugfish_diamond": [
+		{"chance": 0.2, "from": "Every Slugfish you catch in lava (trophy fish)"}
+	],
+	"lavahorse_diamond": [
+		{"chance": 0.2, "from": "Every Lavahorse you catch in lava (trophy fish)"}
+	],
+	"mana_ray_diamond": [
+		{"chance": 0.2, "from": "Every Mana Ray you catch in lava (trophy fish)"}
+	],
+	"obfuscated_3_diamond": [
+		{"chance": 0.2, "from": "Every Obfuscated-3 you catch in lava (trophy fish)"}
+	],
+	"vanille_diamond": [
+		{"chance": 0.2, "from": "Every Vanille you catch in lava (trophy fish)"}
+	],
+	"volcanic_stonefish_diamond": [
+		{"chance": 0.2, "from": "Every Volcanic Stonefish you catch in lava (trophy fish)"}
+	],
+	"karate_fish_diamond": [
+		{"chance": 0.2, "from": "Every Karate Fish you catch in lava (trophy fish)"}
+	],
+	"moldfin_diamond": [
+		{"chance": 0.2, "from": "Every Moldfin you catch in lava (trophy fish)"}
+	],
+	"skeleton_fish_diamond": [
+		{"chance": 0.2, "from": "Every Skeleton Fish you catch in lava (trophy fish)"}
+	],
+	"soul_fish_diamond": [
+		{"chance": 0.2, "from": "Every Soul Fish you catch in lava (trophy fish)"}
+	],
+	"golden_fish_diamond": [
+		{"chance": 0.2, "from": "Every Golden Fish you catch in lava (trophy fish)"}
+	],
+	"common_frog_diamond": [
+		{"chance": 0.4, "from": "Every Common Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"exploding_frog_diamond": [
+		{"chance": 0.4, "from": "Every Exploding Frog from Lily Pads on the Lotus Atoll (trophy frog)"}
+	],
+	"leap_frog_diamond": [
+		{"chance": 0.4, "from": "Every Leap Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"wetlands_frog_diamond": [
+		{"chance": 0.4, "from": "Every Wetlands Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"reality_hopper_diamond": [
+		{"chance": 0.4, "from": "Every Reality Hopper you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"blessed_frog_diamond": [
+		{"chance": 0.4, "from": "Every Blessed Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"bullfrog_diamond": [
+		{"chance": 0.4, "from": "Every Bullfrog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"sea_frog_diamond": [
+		{"chance": 0.4, "from": "Every Sea Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"cave_frog_diamond": [
+		{"chance": 0.4, "from": "Every Cave Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"highlands_frog_diamond": [
+		{"chance": 0.4, "from": "Every Highlands Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"tree_frog_diamond": [
+		{"chance": 0.4, "from": "Every Tree Frog you catch on the Lotus Atoll (trophy frog)"}
+	],
+	"puddle_jumper_diamond": [
+		{"chance": 0.4, "from": "Every Puddle Jumper you catch on the Lotus Atoll (trophy frog)"}
 	]
 }

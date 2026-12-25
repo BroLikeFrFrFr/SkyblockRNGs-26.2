@@ -77,7 +77,6 @@ public final class Ui {
 	public void begin(GuiGraphicsExtractor graphics, int mx, int my, int w, int h) {
 		g = graphics;
 		Theme.use(Config.get().settings.str(Settings.UI_STYLE));
-		Shapes.square = Theme.square;
 		mouseX = mx;
 		mouseY = my;
 		width = w;
@@ -123,7 +122,6 @@ public final class Ui {
 		pressed = false;
 		scroll = 0;
 		lastHits = hits;
-		Shapes.square = false;
 	}
 
 	private String pressedField;
@@ -317,7 +315,7 @@ public final class Ui {
 
 			value = Math.max(0, Math.min(max, value));
 			int barY = y + (int) ((h - bar) * value / max);
-			Shapes.roundRect(g, barX, barY, 3, bar, 1, (id + "/bar").equals(dragging) ? Theme.ACCENT : 0xFF444456);
+			Shapes.roundRect(g, barX, barY, 3, bar, 1, (id + "/bar").equals(dragging) ? Theme.ACCENT : Theme.SCROLL);
 		} else {
 			value = 0;
 		}
@@ -614,7 +612,7 @@ public final class Ui {
 
 	public void dropdown(String id, String value, List<String> choices, int x, int y, int w, int h, Consumer<String> choose) {
 		boolean over = hover(x, y, w, h);
-		Shapes.panel(g, x, y, w, h, 4, over ? Theme.HOVER : Theme.FIELD, over ? Theme.FAINT : Theme.BORDER);
+		Shapes.panel(g, x, y, w, h, 4, over ? Theme.FIELD_HOVER : Theme.FIELD, over ? Theme.FAINT : Theme.BORDER);
 		text(value, x + 5, y + (h - 8) / 2, w - 18, Theme.TEXT);
 		text("\u25BE", x + w - 11, y + (h - 8) / 2, Theme.MUTED);
 		hit(id, x, y, w, h);
@@ -627,7 +625,8 @@ public final class Ui {
 	/** Opens a list of choices. Long lists can be searched. */
 	public void choose(int x, int y, int w, List<String> choices, String current, Consumer<String> choose) {
 		boolean search = choices.size() > 12;
-		int listHeight = Math.min(choices.size() * 14, 154);
+		// Tall enough for every category at once, when the window allows it.
+		int listHeight = Math.min(choices.size() * 14, Math.max(154, Math.min(266, height - 60)));
 		String[] query = {""};
 		popup(x, y, w, listHeight + 6 + (search ? 18 : 0), (ui, area) -> {
 			int top = area.y + 3;

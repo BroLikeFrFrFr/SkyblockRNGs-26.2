@@ -24,6 +24,13 @@ public final class Settings {
 	public static final Option HELMET_DELETED = SET.toggle("helmet.deleted", "Show deleted drops", false,
 			"Also plays an animation that says DELETED when the helmet deletes a drop. Deleted drops are never added to your history.");
 
+	public static final Option UI_STYLE = general("Interface").choice("ui.style", "Menu style", Theme.STYLES.getFirst(), Theme.STYLES, "Look of this menu.");
+	public static final Option UI_ANIMATIONS = SET.toggle("ui.animations", "Interface animations", true, "Smooth switches and fades in this menu.");
+	public static final Option UI_SCALE = SET.choice("ui.scale", "Interface size", "Auto", List.of("Auto", "Small", "Large"), "Size of this menu.");
+	public static final Option UI_BLUR = SET.num("ui.blur", "Background blur", 5, 0, 25, 1,
+			"How blurry the game looks behind this menu and the fullscreen preview. 0 is no blur. Minecraft's own blur setting is not used here.");
+	public static final Option UI_PREVIEW = SET.toggle("ui.preview", "Show live preview", true, "Shows the preview panel on the right.");
+
 	public static final Option QUEUE_DELAY = general("Queue").num("queue.delay", "Gap between drops (ms)", 250, 0, 5000, 50, "Pause between two waiting reveals.");
 	public static final Option QUEUE_LENGTH = SET.num("queue.length", "Queue length", 12, 1, 50, 1, "Extra drops are still added to the history.");
 	public static final Option QUEUE_GROUP = SET.toggle("queue.group", "Group identical drops", true, "Shows waiting identical drops once, as \"Chimera I x2\".");
@@ -34,13 +41,6 @@ public final class Settings {
 	public static final Option LOW_PERFORMANCE = general("Performance").toggle("performance.low", "Low-performance mode", false,
 			"Fewer particles, no rays and no ambient particles.");
 	public static final Option MAX_PARTICLES = SET.num("performance.max_particles", "Particle limit", 200, 0, 420, 10, "Most particles drawn at once.");
-
-	public static final Option UI_STYLE = general("Interface").choice("ui.style", "Menu style", Theme.STYLES.getFirst(), Theme.STYLES, "Look of this menu.");
-	public static final Option UI_ANIMATIONS = SET.toggle("ui.animations", "Interface animations", true, "Smooth switches and fades in this menu.");
-	public static final Option UI_SCALE = SET.choice("ui.scale", "Interface size", "Auto", List.of("Auto", "Small", "Large"), "Size of this menu.");
-	public static final Option UI_BLUR = SET.num("ui.blur", "Background blur", 5, 0, 25, 1,
-			"How blurry the game looks behind this menu and the fullscreen preview. 0 is no blur. Minecraft's own blur setting is not used here.");
-	public static final Option UI_PREVIEW = SET.toggle("ui.preview", "Show live preview", true, "Shows the preview panel on the right.");
 
 	public static final Option COINS = SET.at("Appearance", "Coins after the reveal").toggle("coins.enabled", "Show the coins", true,
 			"When the reveal ends, its value is shown on its own in the colour of the name. Needs prices.");
@@ -79,7 +79,7 @@ public final class Settings {
 
 	public static final Option DETECT_BOOKS = SET.at("Advanced", "Detection").toggle("detect.books", "Identify enchanted books", true,
 			"The game only says \"Enchanted Book\". The book that arrives in your inventory shows which one it is.");
-	public static final Option CORRELATE = SET.num("detect.window", "Inventory wait (ms)", 2500, 250, 10000, 50, "How long to wait for an item after its message.");
+	public static final Option CORRELATE = SET.num("detect.window", "Inventory wait (ms)", 1000, 100, 10000, 50, "How long to wait for a book after its message. Everything else plays right away.");
 	public static final Option DETECT_INVENTORY = SET.toggle("detect.inventory", "Unannounced pickups", false,
 			"Experimental. Shows listed items that enter your inventory without a chat message and without an open menu.");
 	public static final Option DETECT_SACKS = SET.toggle("detect.sacks", "Sack messages", false,
@@ -98,6 +98,20 @@ public final class Settings {
 	public static final Option HISTORY = SET.at("Advanced", "History").toggle("history.enabled", "Keep drop history", true, "Saved only on this computer. Tests are never counted.");
 	public static final Option HISTORY_LIMIT = SET.num("history.limit", "Drops to keep", 100, 10, 100, 10, "The oldest drops are removed first.");
 	public static final Option KEYFRAME_EDITOR = SET.at("Advanced", "Tools").toggle("ui.keyframes", "Keyframe editor", false, "Adds the keyframe editor to Animation Studio.");
+
+	public static final String MISC = "Miscellaneous";
+	public static final Option COOLDOWN = SET.at(MISC, "Item cooldowns").toggle("misc.cooldown", "Show item cooldowns", true,
+			"Sees which item you hold and shows the seconds until its ability is ready again. It only reads the item and what you click, nothing is clicked for you.");
+	public static final Option COOLDOWN_READY = SET.toggle("misc.cooldown_ready", "Show when it is ready", true, "Off: the box is only there while something is on cooldown.");
+	public static final Option COOLDOWN_KEEP = SET.toggle("misc.cooldown_keep", "Keep after switching items", true, "Cooldowns that still run stay on the screen when you hold something else.");
+	public static final Option COOLDOWN_SIZE = SET.num("misc.cooldown_size", "Size", 1, 0.5, 3, 0.05, "Size of the cooldown box.");
+	public static final Option COOLDOWN_X = SET.num("misc.cooldown_x", "Sideways", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
+	public static final Option COOLDOWN_Y = SET.num("misc.cooldown_y", "Height", 0.1, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
+	public static final Option RAGNAROCK = SET.at(MISC, "Ragnarock").toggle("misc.ragnarock", "Show the Strength you gained", true,
+			"After casting Ragnarock it shows how much Strength you got and how long it lasts.");
+	public static final Option RAGNAROCK_SIZE = SET.num("misc.ragnarock_size", "Size", 1, 0.5, 3, 0.05, "Size of the text.");
+	public static final Option RAGNAROCK_X = SET.num("misc.ragnarock_x", "Sideways", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
+	public static final Option RAGNAROCK_Y = SET.num("misc.ragnarock_y", "Height", -0.12, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
 
 	private Settings() {
 	}

@@ -59,6 +59,29 @@ class RewardParserTest {
 		assertEquals(skyblockId, reward.item().skyblockId());
 	}
 
+	/** Formats of two other open projects, with the symbol of the game in front. */
+	@ParameterizedTest
+	@CsvSource(delimiter = '|', textBlock = """
+			&6? &r&6&lTROPHY FISH! &r&fYou caught &r&fBlobfish &r&b&lDIAMOND&r&f!|BLOBFISH_DIAMOND|1
+			? TROPHY FISH! You caught a Lavahorse DIAMOND!|LAVA_HORSE_DIAMOND|1
+			? TROPHY FISH! You caught an Obfuscated-1 DIAMOND x2!|OBFUSCATED_FISH_1_DIAMOND|2
+			? TROPHY FROG! You caught Common Frog DIAMOND!|COMMON_FROG_DIAMOND|1
+			? TROPHY FROG! You caught a Puddle Jumper DIAMOND!|PUDDLE_JUMPER_DIAMOND|1
+			""")
+	void readsDiamondTrophies(String message, String skyblockId, int amount) {
+		Reward reward = parse(message.replace('?', '\uE02A'));
+		assertNotNull(reward, message);
+		assertEquals(skyblockId, reward.item().skyblockId());
+		assertEquals(amount, reward.quantity());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"TROPHY FISH! You caught a Lavahorse GOLD!", "TROPHY FISH! You caught Blobfish BRONZE!", "TROPHY FROG! You caught a Tree Frog SILVER x2!",
+			"NEW DISCOVERY: Mana Ray DIAMOND", "Alex: TROPHY FISH! You caught a Lavahorse DIAMOND!", "[MVP+] Alex: TROPHY FISH! You caught a Lavahorse DIAMOND!"})
+	void otherTrophiesAreNoDrops(String message) {
+		assertNull(parse(message));
+	}
+
 	@Test
 	void readsAmountsMagicFindAndClass() {
 		Reward viscera = parse("&b&lRARE DROP! &r&7(&r&f&r&7(2)x &r&f&r&9Revenant Viscera&r&7) &r&b(+216% &r&b✯ Magic Find&r&b)");

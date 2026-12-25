@@ -20,12 +20,14 @@ import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.gui.Theme;
 import com.brolikefrfr.skyblockrngs.client.gui.components.OptionRow;
+import com.brolikefrfr.skyblockrngs.client.gui.components.SectionPicker;
 import com.brolikefrfr.skyblockrngs.client.gui.components.Ui;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.Category;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Sections;
 import com.brolikefrfr.skyblockrngs.client.registry.Source;
 import com.brolikefrfr.skyblockrngs.client.registry.Sources;
 import com.brolikefrfr.skyblockrngs.client.util.Shapes;
@@ -36,7 +38,7 @@ public final class ItemsPage extends Page {
 	private static final int ROW = 24;
 	private final Set<String> selected = new HashSet<>();
 	private String query = "";
-	private String category = "All categories";
+	private final SectionPicker section = new SectionPicker();
 	private String filter = "All items";
 	/** The item whose sources and chances are shown instead of its settings. */
 	private String chancesOf;
@@ -100,7 +102,7 @@ public final class ItemsPage extends Page {
 		String text = query.toLowerCase(Locale.ROOT).strip();
 		ItemRule rule = config.ruleOrNull(item);
 		return (text.isEmpty() || (item.name() + " " + item.id()).toLowerCase(Locale.ROOT).contains(text))
-				&& (category.equals("All categories") || item.category().name().equals(category))
+				&& section.matches(item)
 				&& switch (filter) {
 					case "Shown" -> DropFilter.enabled(item, config);
 					case "Hidden" -> !DropFilter.enabled(item, config);
@@ -116,13 +118,11 @@ public final class ItemsPage extends Page {
 
 	private int browser(RngsScreen screen, Ui ui, int x, int y, int w) {
 		Config config = Config.get();
-		ui.field("Find an item", query, "Find an item...", x, y, w, 17, true, t -> query = t);
 		int half = (w - 4) / 2;
-		List<String> categories = new ArrayList<>(List.of("All categories"));
-		Category.ALL.forEach(c -> categories.add(c.name()));
-		ui.dropdown("Category filter", category, categories, x, y + 20, half, 16, v -> category = v);
+		ui.field("Find an item", query, "Find an item...", x, y, half, 17, true, t -> query = t);
 		ui.dropdown("Item filter", filter, List.of("All items", "Shown", "Hidden", "Favourites", "Customised", "Ultra rare", "Rare", "Pets", "Books"),
-				x + half + 4, y + 20, half, 16, v -> filter = v);
+				x + half + 4, y, w - half - 4, 17, v -> filter = v);
+		section.draw(ui, "Item", x, y + 20, w, 16);
 		List<RngItem> items = Registry.all().stream().filter(i -> matches(i, config)).toList();
 		int at = y + 41;
 
@@ -135,7 +135,7 @@ public final class ItemsPage extends Page {
 		}
 
 		if (selected.isEmpty()) {
-			ui.text(items.size() + " items. Click one to see where it drops.", x + 18, at + 3, w - 20, Theme.MUTED);
+			ui.text(items.size() + (items.size() == 1 ? " item. Click it" : " items. Click one") + " to see where it drops.", x + 18, at + 3, w - 20, Theme.MUTED);
 		} else {
 			ui.text("" + selected.size(), x + 17, at + 3, Theme.ACCENT);
 			int bw = (w - 38 - 12) / 5;
@@ -235,7 +235,7 @@ public final class ItemsPage extends Page {
 		ui.card(x, y, w, 50);
 		ui.item(ItemStacks.of(item), x + 8, y + 9, 2);
 		ui.text(item.name(), x + 48, y + 8, w - 54, 0xFF000000 | item.rarityColor());
-		ui.text(item.tier().title() + " - " + item.category().name(), x + 48, y + 20, w - 54, Theme.MUTED);
+		ui.text(item.tier().title() + " - " + String.join(", ", Sections.of(item).stream().map(Category::name).toList()), x + 48, y + 20, w - 54, Theme.MUTED);
 		Double worth = Prices.INSTANCE.worth(item);
 		ui.text((item.chance() > 0 ? "Best base chance: " : "") + item.chanceText() + (worth == null ? "" : ", worth about " + Prices.format(worth, false)), x + 48, y + 32, w - 54,
 				Theme.MUTED);

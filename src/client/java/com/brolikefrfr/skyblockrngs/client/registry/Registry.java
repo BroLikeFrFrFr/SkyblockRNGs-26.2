@@ -102,6 +102,11 @@ public final class Registry {
 		return item != null ? item : BY_ALIAS.get(key);
 	}
 
+	/** Whether every known book of a category is listed, so that an unknown book is none of the common ones. */
+	public static boolean withoutCommonBooks(Category category) {
+		return BY_ID.values().stream().noneMatch(i -> i.category() == category && i.kind() == RngItem.Kind.BOOK && !i.listed());
+	}
+
 	public static RngItem bySkyblockId(String id) {
 		RngItem found = id == null ? null : BY_SKYBLOCK_ID.get(id);
 		String[] parts = id == null || found != null ? new String[0] : id.split(";");

@@ -1,5 +1,6 @@
 package com.brolikefrfr.skyblockrngs.client.detection;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,6 +19,7 @@ import com.brolikefrfr.skyblockrngs.client.detection.rewards.RewardProcessor;
 import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
+import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
 
@@ -32,14 +34,18 @@ import net.minecraft.util.Util;
 public final class DropDetector {
 	private static final Pattern SACK_ITEM = Pattern.compile("^\\s*\\+(?<count>[\\d,]+) (?<name>.+?) \\(.+\\)\\s*$");
 	/** The mob may die a moment after its drop message, and the chance of a dye may be a message of its own. Too short to notice. */
-	private static final long SOURCE_WAIT = 300;
+	private static final long SOURCE_WAIT = 150;
+	/** A book that finds no free slot does not arrive, so there is nothing to wait for. */
+	private static final int FULL_WAIT = 200;
 	private static final RewardParser PARSER = new RewardParser();
 	private static final RewardProcessor PROCESSOR = new RewardProcessor(InventoryTracker.INSTANCE, DropDetector::accept, DropDetector::expect,
-			drop -> Math.max(Helmet.INSTANCE.holdTime(Util.getMillis()), SourceFinder.open(drop) ? SOURCE_WAIT : 0));
+			drop -> Math.max(Helmet.INSTANCE.holdTime(Util.getMillis()), SourceFinder.open(drop) ? SOURCE_WAIT : 0))
+			.withOnlyBook(() -> Kills.INSTANCE.onlyBook(Util.getMillis()));
 	private static Object level;
 	private static boolean played;
 	private static boolean dyeHidden;
 	private static Component hidden;
+	private static int warm;
 	private static String lastDecision = "Nothing detected yet.";
 
 	private DropDetector() {
@@ -85,7 +91,7 @@ public final class DropDetector {
 				SkyblockRNGs.LOGGER.info("[debug] Reward message: {}", reward);
 			}
 
-			PROCESSOR.onReward(reward, now, settings.integer(Settings.CORRELATE), settings.on(Settings.DETECT_BOOKS));
+			PROCESSOR.onReward(reward, now, bookWait(settings), settings.on(Settings.DETECT_BOOKS));
 
 			if (!PARSER.inList() && DropFilter.hidesMessage(reward, played, settings)) {
 				hidden = message;
@@ -104,12 +110,28 @@ public final class DropDetector {
 			}
 
 			played = false;
-			PROCESSOR.onRoll(roll, now, settings.integer(Settings.CORRELATE), settings.on(Settings.DETECT_BOOKS));
+			PROCESSOR.onRoll(roll, now, bookWait(settings), settings.on(Settings.DETECT_BOOKS));
 
 			// Without an animation this message is the only sign of what the helmet did, so it stays.
 			if (played && !settings.str(Settings.CHAT).equals("Show all")) {
 				hidden = message;
 			}
+		}
+	}
+
+	/** How long to wait for a book in the inventory. Everything else is known from the message alone, also with a full inventory. */
+	private static int bookWait(Values settings) {
+		var player = Minecraft.getInstance().player;
+		int wait = settings.integer(Settings.CORRELATE);
+		return player != null && player.getInventory().getFreeSlot() < 0 ? Math.min(FULL_WAIT, wait) : wait;
+	}
+
+	/** Loads the pictures of one item per tick, so that the first reveal does not have to wait for a download. */
+	private static void warmUp() {
+		List<RngItem> items = Registry.all();
+
+		if (warm < items.size()) {
+			ItemStacks.prepare(ItemStacks.of(items.get(warm++)));
 		}
 	}
 
@@ -154,6 +176,7 @@ public final class DropDetector {
 			if (active && client.player != null) {
 				Kills.INSTANCE.tick(client, now);
 				Place.INSTANCE.tick(client, now);
+				warmUp();
 			}
 
 			if (!gains.isEmpty()) {

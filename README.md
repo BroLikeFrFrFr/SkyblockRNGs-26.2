@@ -2,10 +2,11 @@
 
 A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
-- 168 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
+- 198 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
 - Shows the chance of the drop on the animation, for the mob or place it came from, with your Magic Find when the drop message says it.
 - Click an item in the menu to see everything that drops it, with the chance of each one and a calculator for your real chance.
 - Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
+- Diamond trophy fish and trophy frogs play the animation too. The other tiers do not.
 - Works with the High Class Archfiend Helmet: a doubled drop shows how many you got, and a deleted one can say so. See [Settings](#settings).
 - Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
 - Everything can be changed: timing, movement, effects, text, sounds and position, for all drops, for one source or for one item.
@@ -24,7 +25,7 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.2+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.3+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
@@ -46,7 +47,7 @@ In Prism Launcher:
 | `/srng enable`, `disable`, `favourite`, `unfavourite <item>` | Changes one item |
 | `/srng list`, `list dyes`, `list enabled`, `list disabled` | Lists items |
 | `/srng preset list`, `apply <name>`, `save <name>` | Works with presets |
-| `/srng editor` | Moves everything around on the screen |
+| `/srng guis` | Moves everything around on the screen |
 | `/srng history`, `stats` | Shows your drops |
 | `/srng toggle`, `reload`, `version`, `help` | |
 | `/srng debug` | Shows what was detected last, and why it was shown or hidden |
@@ -79,7 +80,12 @@ Your own sounds go into `config/skyblockrngs/sounds` as `.ogg` files. Press **Re
 
 Cheaper drops play in 2.5 seconds instead of 3. When you change the timing yourself, your timing is used.
 
-The menu has five styles: Midnight, SkyBlock, Ocean, Crimson and Blocks. Choose one under General, Interface.
+The menu has six styles: Midnight, Ocean, Slate, Sage, Mocha and the see-through Glass. Choose one under General, Interface.
+
+The **Miscellaneous** page has two small displays, which `/srng guis` can move:
+
+- **Item cooldowns:** sees which item you hold and counts down the seconds of its ability.
+- **Ragnarock:** shows how much Strength you gained and how long it lasts.
 
 ## Prices and chances
 
@@ -101,9 +107,9 @@ All settings are in `config/skyblockrngs`. Damaged files are copied to `backups`
 SkyBlock items get their looks in one of two ways, and the mod uses the same sources:
 
 1. **Hypixel's SkyBlock resource pack.** When it is loaded, items with their own model in it use that model.
-2. **Player heads.** 104 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
+2. **Player heads.** 122 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
 
-Without the resource pack, about 20 newer items that only exist in that pack are shown as a similar vanilla item. When the drop was found in your inventory, the real item is always used.
+Without the resource pack, about 30 newer items that only exist in that pack are shown as a similar vanilla item. When the drop was found in your inventory, the real item is always used.
 
 ## Known limitations
 

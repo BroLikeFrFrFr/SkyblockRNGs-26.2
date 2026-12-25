@@ -73,7 +73,7 @@ public final class ItemListScreen extends Screen {
 	}
 
 	private void list(int x, int y, int w, int h) {
-		Shapes.panel(ui.g, x, y, w, h, 8, Theme.BACKGROUND, Theme.BORDER);
+		Shapes.window(ui.g, x, y, w, h, 8, Theme.BACKGROUND, Theme.BORDER);
 		String text = query.toLowerCase(Locale.ROOT).strip();
 		List<RngItem> items = RngsCommands.group(group.toLowerCase(Locale.ROOT)).stream()
 				.filter(i -> text.isEmpty() || (i.name() + " " + i.id()).toLowerCase(Locale.ROOT).contains(text)).toList();

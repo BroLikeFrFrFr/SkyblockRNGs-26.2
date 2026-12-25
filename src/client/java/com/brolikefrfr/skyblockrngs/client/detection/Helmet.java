@@ -15,9 +15,9 @@ public final class Helmet {
 	/** The helmet may be taken off between a kill and its drop message. */
 	private static final long TAKEN_OFF = 2000;
 	/** Its message comes right after the drop message. Only drops that it does not touch wait this long. */
-	private static final long WORN_WAIT = 1200;
+	private static final long WORN_WAIT = 500;
 	/** Too short to notice. In case the helmet was not recognised. */
-	private static final long OTHER_WAIT = 100;
+	private static final long OTHER_WAIT = 50;
 
 	private ItemStack last;
 	private boolean worn;

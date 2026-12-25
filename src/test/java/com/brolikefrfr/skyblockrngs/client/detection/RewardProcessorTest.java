@@ -104,6 +104,21 @@ class RewardProcessorTest {
 		assertEquals("Enchanted Book", drops.getFirst().name());
 	}
 
+	/** With a full inventory the book lies on the ground. The mob still tells which one it is, when it drops no other. */
+	@Test
+	void theMobTellsWhichBookItWas() {
+		processor.withOnlyBook(() -> com.brolikefrfr.skyblockrngs.client.registry.Registry.find("chimera"));
+		unannounced = true;
+		chat(BOOK);
+		later(50);
+		assertTrue(drops.isEmpty());
+		later(60);
+		assertEquals(List.of("chimera_1"), ids(), "it does not wait for the whole time");
+		later(4000);
+		give(CHIMERA, 1);
+		assertEquals(1, drops.size(), "picking it up later is not another drop");
+	}
+
 	@Test
 	void aBoughtBookDoesNotExplainADrop() {
 		menu = true;

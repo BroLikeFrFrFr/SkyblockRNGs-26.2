@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -126,6 +127,13 @@ public final class History {
 		JsonFiles.backup(file(), Config.get().folder.resolve("backups"));
 		entries.clear();
 		save();
+	}
+
+	/** Deletes some drops for good. Two equal drops are still two, so only these very entries go. */
+	public synchronized void remove(Collection<Entry> some) {
+		if (entries.removeIf(entry -> some.stream().anyMatch(other -> other == entry))) {
+			save();
+		}
 	}
 
 	/** Newest first. */

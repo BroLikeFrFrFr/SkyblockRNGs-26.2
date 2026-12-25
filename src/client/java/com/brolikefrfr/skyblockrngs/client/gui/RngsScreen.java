@@ -49,7 +49,7 @@ public final class RngsScreen extends Screen {
 	public final PreviewPane preview = new PreviewPane();
 	private final List<Page> pages = List.of(new TestingPage(), new OptionsPage("General"), new OptionsPage("Animation Studio"), new OptionsPage("Appearance"),
 			new OptionsPage("Text"), new OptionsPage("Effects"), new OptionsPage("Sounds"), new ItemsPage(), new OptionsPage("Filters"), new PresetsPage(),
-			new HistoryPage(), new OptionsPage("Advanced"));
+			new HistoryPage(), new OptionsPage("Advanced"), new OptionsPage(Settings.MISC));
 	private Page page = pages.getFirst();
 	private Scope scope = Scope.GLOBAL;
 	private String search = "";
@@ -266,7 +266,7 @@ public final class RngsScreen extends Screen {
 		int h = Math.min(680, virtualH * (virtualH < 420 ? 94 : 88) / 100);
 		int x = (virtualW - w) / 2;
 		int y = (virtualH - h) / 2;
-		Shapes.panel(ui.g, x, y, w, h, 8, Theme.BACKGROUND, Theme.BORDER);
+		Shapes.window(ui.g, x, y, w, h, 8, Theme.BACKGROUND, Theme.BORDER);
 		sidebar(settings, x, y, h);
 		int cx = x + SIDEBAR + 8;
 		int cw = w - SIDEBAR - 16;
@@ -292,8 +292,10 @@ public final class RngsScreen extends Screen {
 	}
 
 	private void sidebar(Values settings, int x, int y, int h) {
-		Shapes.roundRect(ui.g, x + 1, y + 1, SIDEBAR, h - 2, 7, Theme.SECONDARY);
-		ui.g.fill(x + SIDEBAR - 6, y + 1, x + SIDEBAR + 1, y + h - 1, Theme.SECONDARY);
+		// Only its left corners are round, so the right ones are cut off.
+		ui.clip(x + 1, y + 1, SIDEBAR, h - 2);
+		Shapes.roundRect(ui.g, x + 1, y + 1, SIDEBAR + 10, h - 2, 7, Theme.SECONDARY);
+		ui.unclip();
 		ui.item(ItemStacks.of(Registry.find("warden_heart")), x + 8, y + 9, 1);
 		ui.text("SkyblockRNGs", x + 28, y + 9, SIDEBAR - 32, Theme.TEXT);
 		ui.text("v" + RngsCommands.version().replaceFirst("\\+.*", ""), x + 28, y + 19, Theme.FAINT);

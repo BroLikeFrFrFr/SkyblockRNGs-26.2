@@ -30,9 +30,11 @@ import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
+import com.brolikefrfr.skyblockrngs.client.registry.Category;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
+import com.brolikefrfr.skyblockrngs.client.registry.Sections;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem.Kind;
 import com.brolikefrfr.skyblockrngs.client.sound.Sounds;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -62,7 +64,7 @@ public final class RngsCommands {
 			"/srng test random [dye|slayer] - preview a random drop", "/srng test all|enabled|favourites|dyes|slayer|<category>|pets|books - preview a list",
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
 			"/srng test doubled|deleted <item> - preview what the High Class Archfiend Helmet does", "/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
-			"/srng list [dyes|enabled|disabled]", "/srng preset list|apply <name>|save <name>", "/srng editor - move everything around on the screen",
+			"/srng list [dyes|enabled|disabled]", "/srng preset list|apply <name>|save <name>", "/srng guis - move everything around on the screen",
 			"/srng toggle|reload|history|stats|debug|version");
 
 	private RngsCommands() {
@@ -82,7 +84,7 @@ public final class RngsCommands {
 			case "slayer" -> all.filter(i -> SLAYERS.contains(i.category().id()));
 			case "pets" -> all.filter(i -> i.kind() == Kind.PET);
 			case "books" -> all.filter(i -> i.kind() == Kind.BOOK);
-			default -> all.filter(i -> i.category().id().equals(name));
+			default -> all.filter(i -> Sections.in(i, Category.byId(name)));
 		}).toList();
 	}
 
@@ -120,7 +122,7 @@ public final class RngsCommands {
 				}))
 				.then(literal("history").executes(RngsCommands::history))
 				.then(literal("stats").executes(RngsCommands::stats))
-				.then(literal("editor").executes(c -> open(() -> new HudEditorScreen(null, Scope.GLOBAL))))
+				.then(literal("guis").executes(c -> open(() -> new HudEditorScreen(null, Scope.GLOBAL))))
 				.then(literal("version").executes(c -> say(c, "Version " + version() + " for Minecraft " + net.minecraft.SharedConstants.getCurrentVersion().name())))
 				.then(literal("debug").executes(RngsCommands::debug)
 						.then(literal("simulate").then(argument("message", StringArgumentType.greedyString()).executes(RngsCommands::simulate))));

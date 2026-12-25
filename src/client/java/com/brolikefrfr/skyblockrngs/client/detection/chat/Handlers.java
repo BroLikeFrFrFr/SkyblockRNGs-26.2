@@ -119,6 +119,18 @@ final class Handlers {
 		}
 	}
 
+	/** "TROPHY FISH! You caught a Lavahorse DIAMOND!" and "TROPHY FROG! You caught Common Frog DIAMOND!". The other tiers are common. */
+	private static final class Trophies implements RewardHandler {
+		private static final Pattern PATTERN = Pattern.compile(
+				"^[^\\p{L}\\p{N}\\[<]*(?<title>TROPHY (?:FISH|FROG)!)\\s+You caught (?:an? )?(?<item>.+? DIAMOND(?: x\\d+)?)[.!]?\\s*$");
+
+		@Override
+		public Reward read(ChatMessage message) {
+			Matcher matcher = PATTERN.matcher(message.plain());
+			return matcher.matches() ? RewardText.read(message, matcher.start("item"), matcher.group("item"), matcher.group("title"), null, Drop.Origin.CATCH) : null;
+		}
+	}
+
 	/** "RARE CROP! Cropie (+97)". */
 	private static final class Crops implements RewardHandler {
 		private static final Pattern PATTERN = Pattern.compile("^\\s*(?<title>(?<class>(?:VERY |CRAZY )?RARE) CROP!)\\s+(?<item>\\S.*)$");
@@ -169,7 +181,7 @@ final class Handlers {
 		}
 	}
 
-	static final List<RewardHandler> ALL = List.of(new TitledDrops(), new Dyes(), new Pets(), new Chests(), new Catches(), new Crops(), new LootShare(), new Gifts());
+	static final List<RewardHandler> ALL = List.of(new TitledDrops(), new Dyes(), new Pets(), new Chests(), new Catches(), new Trophies(), new Crops(), new LootShare(), new Gifts());
 
 	private Handlers() {
 	}

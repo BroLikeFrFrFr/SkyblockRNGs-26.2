@@ -79,9 +79,7 @@ public final class PreviewPane {
 	private void render(GuiGraphicsExtractor graphics, float x, float y, float w, float h) {
 		graphics.pose().pushMatrix();
 		graphics.pose().identity();
-		Shapes.square = false;
 		playback.draw(graphics, x, y, w, h);
-		Shapes.square = Theme.square;
 		graphics.pose().popMatrix();
 	}
 

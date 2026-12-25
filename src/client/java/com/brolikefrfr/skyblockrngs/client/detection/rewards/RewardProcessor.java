@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 
 import com.brolikefrfr.skyblockrngs.client.detection.Drop;
@@ -26,6 +27,8 @@ import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
  */
 public final class RewardProcessor {
 	private static final long MERGE_TIME = 3000;
+	/** The mob may die a moment after its drop message. */
+	private static final long KNOWN_WAIT = 100;
 
 	private static final class Announced {
 		Drop drop;
@@ -78,6 +81,7 @@ public final class RewardProcessor {
 	private final Consumer<Drop> output;
 	private final Consumer<Drop> expected;
 	private final ToLongFunction<Drop> hold;
+	private Supplier<RngItem> onlyBook = () -> null;
 	private final List<Announced> announced = new ArrayList<>();
 	private final List<Waiting> waiting = new ArrayList<>();
 	private final List<Held> held = new ArrayList<>();
@@ -91,6 +95,12 @@ public final class RewardProcessor {
 		this.output = output;
 		this.expected = expected;
 		this.hold = hold;
+	}
+
+	/** @param supplier gives the book that a message without a name must be about, or null when it could be several */
+	public RewardProcessor withOnlyBook(Supplier<RngItem> supplier) {
+		onlyBook = supplier;
+		return this;
 	}
 
 	/** Forgets everything. Drops that only waited for the helmet are still reported. */
@@ -312,7 +322,7 @@ public final class RewardProcessor {
 		for (Iterator<Waiting> it = waiting.iterator(); it.hasNext();) {
 			Waiting next = it.next();
 
-			if (now > next.until) {
+			if (now > next.until || now - next.since >= KNOWN_WAIT && onlyBook.get() != null) {
 				it.remove();
 				arrived(next, null, now);
 			}
@@ -330,7 +340,8 @@ public final class RewardProcessor {
 
 	/** @param gain null when it never came */
 	private void arrived(Waiting book, InventoryTracker.Gain gain, long now) {
-		Drop drop = gain == null ? book.reward.toDrop(null) : identify(book.reward, gain);
+		RngItem only = gain == null ? onlyBook.get() : null;
+		Drop drop = gain != null ? identify(book.reward, gain) : only != null ? book.reward.toDrop(null).identified(only, null) : book.reward.toDrop(null);
 
 		if (book.doubled) {
 			HelmetRoll roll = new HelmetRoll(true, book.reward);
