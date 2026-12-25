@@ -524,6 +524,9 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> QUEUE.current().seek(1500));
 		context.takeScreenshot("tier-stated");
 		clear(context);
+		check(read(context, () -> Calculator.get().of(Registry.find("mythological_dye")).magicFind) == 300, "a real drop fills in its Magic Find");
+		check(read(context, () -> Calculator.get().of(Registry.find("warden_heart")).magicFind) == 300, "also for other items");
+		check(read(context, () -> Calculator.get().of(Registry.find("periwinkle_dye")).magicFind) == 0, "nothing carries over to another dye");
 		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
 	}
 
@@ -540,7 +543,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		click(context, "Chances of Mythological Dye");
 		check(read(context, () -> menu.scope().item()) == Registry.find("mythological_dye"), "clicking an item opens it");
 		context.waitTicks(3);
-		context.takeScreenshot("chances-base");
+		context.takeScreenshot("chances-from-drop");
 		click(context, "Magic Find");
 		context.getInput().typeChars("300");
 		context.getInput().pressKey(GLFW.GLFW_KEY_ENTER);

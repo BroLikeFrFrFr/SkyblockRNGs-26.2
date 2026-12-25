@@ -297,7 +297,7 @@ public final class ItemsPage extends Page {
 		String stat = item.kind() == RngItem.Kind.PET ? "Magic Find + Pet Luck" : "Magic Find";
 		String help = !luck && !overbloom && !dye ? "Magic Find does not change " + these
 				: "Base chance" + (dye ? " x Vincent x (1 + dye chance)" : "") + (luck ? " x (1 + " + (stat.contains("+") ? "(" + stat + ")" : stat) + " / 100)" : "")
-						+ (overbloom ? " x (1 + Overbloom / 100)" : "") + (dye && !luck ? ". Magic Find does not change " + these : "");
+						+ (overbloom ? " x (1 + Overbloom / 100)" : "") + (dye && !luck ? ". Magic Find does not change " + these : "") + (luck ? ". A real drop fills in its Magic Find." : "");
 		int height = 23 + rows * 18 + ui.height(help, w - 16);
 		ui.card(x, y, w, height);
 		ui.text("Stats just for this item", x + 8, y + 6, Theme.ACCENT);
@@ -392,6 +392,7 @@ public final class ItemsPage extends Page {
 		});
 		ui.mark(name, x + w - 48, y, 40, 15);
 	}
+
 	private int details(RngsScreen screen, Ui ui, RngItem item, int x, int y, int w) {
 		Config config = Config.get();
 		ItemRule rule = config.rule(item);

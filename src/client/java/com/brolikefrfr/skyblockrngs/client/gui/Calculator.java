@@ -17,7 +17,8 @@ import com.google.gson.JsonParseException;
 
 /**
  * What the player typed into the drop chance calculator of the Items page. Every item has its own stats, only the dye
- * chance items are the same for every dye. Previews use these numbers too. Real drops use what the game says.
+ * chance items are the same for every dye. Previews use these numbers too. Real drops use what the game says, and leave
+ * their Magic Find here.
  */
 public final class Calculator {
 	public static final double MAX_STAT = 500;
@@ -40,7 +41,7 @@ public final class Calculator {
 		public int vincent = 1;
 
 		private void limit() {
-			magicFind = clamp(magicFind, MAX_STAT);
+			magicFind = clamp(magicFind, MAX_STAT * 2);
 			overbloom = clamp(overbloom, MAX_STAT * 2);
 			vincent = Math.max(1, Math.min(3, vincent));
 		}
@@ -110,6 +111,18 @@ public final class Calculator {
 
 	public Stats of(RngItem item) {
 		return items.computeIfAbsent(item.id(), id -> new Stats());
+	}
+
+	/** Keeps the Magic Find of a real drop, so that the page of the item always has the last one. */
+	public static void remember(Drop drop) {
+		double magicFind = drop.magicFindNumber();
+
+		if (magicFind <= 0 || drop.test() || drop.item() == null || Sources.of(drop.item()).stream().noneMatch(s -> s.stat() == Source.Stat.MAGIC_FIND)) {
+			return;
+		}
+
+		get().of(drop.item()).magicFind = magicFind;
+		get().save();
 	}
 
 	/** Everything that raises the chance of dyes, added together like in the game. */

@@ -179,8 +179,33 @@ class SourceTest {
 		calc.save();
 		Calculator.reload();
 		assertEquals(base * 3 * 1.07 * 4, chance(pearl), TINY, "remembered");
-		assertEquals(Calculator.MAX_STAT, Calculator.get().of(heart).magicFind);
+		assertEquals(2 * Calculator.MAX_STAT, Calculator.get().of(heart).magicFind);
 		assertEquals(0, Calculator.test(Registry.find("kuudra_mandible")).chance(), "not published");
+		Calculator.reload();
+	}
+
+	@Test
+	void realDropsFillInTheirMagicFind(@TempDir Path folder) {
+		Config.use(new Config(folder));
+		Calculator.reload();
+		RngItem pearl = Registry.find("pearlescent_dye");
+		RngItem celeste = Registry.find("celeste_dye");
+		RngItem necron = Registry.find("necron_dye");
+		Calculator.get().clover = true;
+		Calculator.get().of(pearl).vincent = 2;
+		Calculator.remember(Drop.test(pearl).withContext("", "300%"));
+		assertEquals(0, Calculator.get().of(pearl).magicFind, "a test is not a real drop");
+		Calculator.remember(Drop.test(pearl).withLabel(null).withContext("", "1,012.5%"));
+		assertEquals(2 * Calculator.MAX_STAT, Calculator.get().of(pearl).magicFind);
+		Calculator.remember(Drop.test(pearl).withLabel(null).withContext("", "+312"));
+		Calculator.remember(Drop.test(pearl).withLabel(null));
+		Calculator.remember(Drop.test(necron).withLabel(null).withContext("", "250%"));
+		Calculator.reload();
+		assertEquals(312, Calculator.get().of(pearl).magicFind, "remembered, and a message without Magic Find changes nothing");
+		assertEquals(2, Calculator.get().of(pearl).vincent);
+		assertEquals(0, Calculator.get().of(necron).magicFind, "Magic Find does not change chests");
+		assertEquals(0, Calculator.get().of(celeste).magicFind, "nothing carries over to another dye");
+		assertEquals(Sources.of(celeste).getFirst().chance() * 1.04, chance(celeste), TINY, "but the dye chance items do");
 		Calculator.reload();
 	}
 

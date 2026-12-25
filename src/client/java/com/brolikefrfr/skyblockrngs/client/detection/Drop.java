@@ -96,7 +96,12 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 
 	/** The chance of this drop in percent with the Magic Find it had, or 0 when it is not known or it came from the RNG Meter. */
 	public double chance() {
-		return meter ? 0 : baseChance().withMagicFind(MagicFind.parse(magicFind));
+		return meter ? 0 : baseChance().withMagicFind(magicFindNumber());
+	}
+
+	/** The Magic Find as a number, or -1 when the game did not tell it. */
+	public double magicFindNumber() {
+		return MagicFind.parse(magicFind);
 	}
 
 	/** Its source, or the best one of the item when that is not known. */

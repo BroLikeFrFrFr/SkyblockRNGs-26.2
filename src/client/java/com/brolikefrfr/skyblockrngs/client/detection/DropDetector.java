@@ -15,6 +15,7 @@ import com.brolikefrfr.skyblockrngs.client.detection.inventory.InventoryTracker;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.HelmetRoll;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 import com.brolikefrfr.skyblockrngs.client.detection.rewards.RewardProcessor;
+import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
@@ -177,6 +178,7 @@ public final class DropDetector {
 	private static void accept(Drop found) {
 		Config config = Config.get();
 		Drop drop = withSource(found);
+		Calculator.remember(drop);
 		Double price = Prices.INSTANCE.total(drop);
 		String reason = DropFilter.reject(drop, config, Prices.INSTANCE.worth(drop));
 		lastDecision = drop.name() + (drop.source() == null || !drop.source().single() ? "" : " from " + drop.from()) + (drop.chance() > 0 ? ", " + RngItem.percent(drop.chance()) : "") + ": "

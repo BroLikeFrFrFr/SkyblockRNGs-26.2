@@ -90,7 +90,7 @@ The mod downloads three public price lists every 15 minutes: Hypixel's Bazaar, t
 
 A list from 23 December 2026 is built in. It only decides which drops are cheap while no live price is known.
 
-**About the drop chances:** the chance shown under an item in the list is the best possible base chance. Many items also drop from other mobs or have tiers with a lower chance (like perwinkle dye). Click the item to see all of them, and put in your Magic Find and dye chance items to see your real chance. Every item keeps its own Magic Find, only the dye chance items are the same for every dye. The preview and `/srng test` use those numbers too. When you get a drop, the animation adds your Magic Find if the drop message shows it, and uses the chance of the mob you killed or the chest you opened if the mod recognises it. If it does not, it shows the best one.
+**About the drop chances:** the chance shown under an item in the list is the best possible base chance. Many items also drop from other mobs or have tiers with a lower chance (like perwinkle dye). Click the item to see all of them, and put in your Magic Find and dye chance items to see your real chance. Every item keeps its own Magic Find, and a real drop fills it in for you. Only the dye chance items are the same for every dye. The preview and `/srng test` use those numbers too. When you get a drop, the animation adds your Magic Find if the drop message shows it, and uses the chance of the mob you killed or the chest you opened if the mod recognises it. If it does not, it shows the best one.
 
 The chances come from the Hypixel SkyBlock Wiki, checked on 25 December 2026. Items that are not a random drop say so instead.
 
