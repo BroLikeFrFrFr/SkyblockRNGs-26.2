@@ -120,7 +120,7 @@ public record Drop(RngItem item, String name, int nameColor, String title, int t
 	}
 
 	public ItemStack icon() {
-		return stack != null ? stack : item != null ? ItemStacks.of(item) : ItemStacks.unknown();
+		return stack != null ? stack : item != null ? ItemStacks.of(item) : ItemStacks.named(name);
 	}
 
 	public String key() {

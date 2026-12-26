@@ -56,9 +56,10 @@ public final class ItemStacks {
 		return cached.stack;
 	}
 
-	/** Used for drops that are not in the list and were not found in the inventory. */
-	public static ItemStack unknown() {
-		return new ItemStack(Items.NETHER_STAR);
+	/** Used for drops that are not in the list and were not found in the inventory. A star means that nothing is known about the name. */
+	public static ItemStack named(String name) {
+		RngItem look = Looks.find(name);
+		return look != null ? of(look) : new ItemStack(Items.NETHER_STAR);
 	}
 
 	public static boolean modelLoaded(Identifier model) {

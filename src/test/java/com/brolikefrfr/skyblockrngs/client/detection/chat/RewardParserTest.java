@@ -187,6 +187,53 @@ class RewardParserTest {
 		assertFalse(DropFilter.hidesMessage(heart, true, settings));
 	}
 
+	/** Real messages from the game log. */
+	@Test
+	void readsGardenVisitors() {
+		RewardParser parser = new RewardParser();
+		assertNull(parse(parser, "OFFER ACCEPTED with Spaceman (SPECIAL)", 0));
+		assertNull(parse(parser, "", 1));
+		assertNull(parse(parser, "  REWARDS", 2));
+		assertNull(parse(parser, "    +75 Garden Experience", 3));
+		assertNull(parse(parser, "    +100k Farming XP", 4));
+		assertNull(parse(parser, "    +100 Brass", 5));
+		Reward helmet = parse(parser, "    &7&cSpace Helmet", 6);
+		assertEquals("DCTR_SPACE_HELM", helmet.item().skyblockId());
+		assertEquals("OFFER ACCEPTED!", helmet.title());
+		assertTrue(parser.inList());
+		parse(parser, "    &7&6Overclocker 3000", 7);
+		assertNull(parse(parser, "", 8));
+		assertNull(parse(parser, "[NPC] Spaceman: &fYou are amazing, thank you so much.", 9));
+		assertNull(parse(parser, "    Space Helmet", 10), "the list has ended");
+		RewardParser other = new RewardParser();
+		assertNull(parse(other, "[MVP+] Alex: OFFER ACCEPTED with Spaceman (SPECIAL)", 0));
+		assertNull(parse(other, "    Space Helmet", 1), "another player wrote it");
+	}
+
+	/** A real message from the game log. */
+	/** Formats from a real log. */
+	@Test
+	void readsShardsFromLootShare() {
+		Reward reward = parse("&e&lLOOT SHARE! &fYou received &a3 &6Paragon Shards &ffor assisting &7Alex&f!");
+		assertEquals("SHARD_PARAGON", reward.item().skyblockId());
+		assertEquals(3, reward.quantity());
+		assertEquals(0xFFAA00, reward.nameColor());
+		assertTrue(reward.lootshare());
+		assertEquals("Sphinx Shard", parse("LOOT SHARE! You received 1 Sphinx Shard for assisting Alex!").name());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"WOW! Steve did NOT find a Celeste Dye!", "SUPER WOW! Steve did NOT lootshare an Archfiend Dye!", "[SBO] RARE DROP! Paragon Shard",
+			"[ Feesh] RARE DROP! Paragon Shard", "CHARM! You charmed the Empyrean Sphinx and received 3 Sphinx Shards!"})
+	void messagesThatAreNoDrops(String message) {
+		assertNull(parse(message));
+	}
+
+	@Test
+	void readsParagonShard() {
+		assertEquals("SHARD_PARAGON", parse("CRAZY RARE DROP! (Paragon Shard) (+139 Magic Find)").item().skyblockId());
+	}
+
 	/** The title is real, the list of items below it is made up in the same layout. */
 	@Test
 	void readsRewardLists() {

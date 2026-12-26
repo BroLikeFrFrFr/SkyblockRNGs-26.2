@@ -85,6 +85,8 @@ public final class RewardProcessor {
 	private final List<Announced> announced = new ArrayList<>();
 	private final List<Waiting> waiting = new ArrayList<>();
 	private final List<Held> held = new ArrayList<>();
+	/** Pets whose message does not tell which of two rarities it was. */
+	private final List<Waiting> pets = new ArrayList<>();
 
 	/**
 	 * @param expected gets a drop as soon as it is known, when it still waits
@@ -110,6 +112,7 @@ public final class RewardProcessor {
 		last.forEach(this::finish);
 		announced.clear();
 		waiting.clear();
+		pets.clear();
 	}
 
 	public void onReward(Reward reward, long now, long window, boolean identifyBooks) {
@@ -126,6 +129,12 @@ public final class RewardProcessor {
 		}
 
 		RngItem item = reward.item();
+
+		if (!Registry.lookalikes(item).isEmpty()) {
+			onPet(reward, item, now, window);
+			return;
+		}
+
 		Drop drop = reward.toDrop(item);
 
 		if (item != null) {
@@ -137,6 +146,37 @@ public final class RewardProcessor {
 		}
 
 		report(drop, now, now);
+	}
+
+	/** Which rarity it is shows in the inventory. When it never gets there, the more likely one counts. */
+	private void onPet(Reward reward, RngItem item, long now, long window) {
+		if (pets.stream().anyMatch(p -> p.reward.origin() != reward.origin() && same(p.reward.item(), item))) {
+			return;
+		}
+
+		for (Announced a : announced) {
+			if (same(a.drop.item(), item) && now - a.time <= MERGE_TIME && a.origins.add(reward.origin())) {
+				return;
+			}
+		}
+
+		List<RngItem> all = new ArrayList<>(Registry.lookalikes(item));
+		all.addFirst(item);
+
+		for (RngItem i : all) {
+			InventoryTracker.Gain gain = inventory.take(i.skyblockId(), now, window);
+
+			if (gain != null) {
+				report(reward.toDrop(i).withStack(gain.stack()), now, now);
+				return;
+			}
+		}
+
+		pets.add(new Waiting(reward, now, now + window));
+	}
+
+	private static boolean same(RngItem one, RngItem other) {
+		return one != null && (one.equals(other) || Registry.lookalikes(one).contains(other));
 	}
 
 	/** A message that tells the chance of the last dye. @return whether there was one waiting for it */
@@ -305,6 +345,13 @@ public final class RewardProcessor {
 			}
 
 			RngItem item = Registry.bySkyblockId(gain.id());
+			Waiting pet = gain.menu() ? null : pets.stream().filter(p -> same(p.reward.item(), item)).findFirst().orElse(null);
+
+			if (pet != null && inventory.take(gain.id(), now, MERGE_TIME) != null) {
+				pets.remove(pet);
+				report(pet.reward.toDrop(item).withStack(gain.stack()), now, pet.since);
+				continue;
+			}
 
 			if (item != null && !gain.menu() && !explained(item, gain.count(), now) && unannounced) {
 				Drop drop = new Drop(item, item.name(), item.rarityColor(), "NEW ITEM!", item.rarityColor(), null, gain.count(), null,
@@ -325,6 +372,13 @@ public final class RewardProcessor {
 			if (now > next.until || now - next.since >= KNOWN_WAIT && onlyBook.get() != null) {
 				it.remove();
 				arrived(next, null, now);
+			}
+		}
+
+		for (Waiting next : List.copyOf(pets)) {
+			if (now > next.until) {
+				pets.remove(next);
+				report(next.reward.toDrop(next.reward.item()), now, next.since);
 			}
 		}
 
@@ -358,7 +412,7 @@ public final class RewardProcessor {
 	/** Whether a message already told about these items. */
 	private boolean explained(RngItem item, int count, long now) {
 		for (Announced a : announced) {
-			if (a.drop.key().equals(item.id()) && a.itemsLeft > 0 && now - a.time <= MERGE_TIME * 4) {
+			if ((a.drop.key().equals(item.id()) || same(a.drop.item(), item)) && a.itemsLeft > 0 && now - a.time <= MERGE_TIME * 4) {
 				a.itemsLeft -= count;
 				return true;
 			}

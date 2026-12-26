@@ -11,6 +11,8 @@ import com.brolikefrfr.skyblockrngs.client.detection.rewards.Reward;
 public final class RewardParser {
 	/** Glacite corpses, the Crystal Nucleus, the Fossil Excavator and opened dungeon or Kuudra chests print a title followed by indented items. */
 	private static final Pattern BLOCK = Pattern.compile("^\\s{2,}(?<title>CRYSTAL NUCLEUS LOOT BUNDLE|EXCAVATION COMPLETE|[A-Z]+ CORPSE LOOT!|(?:[A-Z]+ )?CHEST REWARDS)\\s*$");
+	/** Garden visitors print the same kind of list, for example "OFFER ACCEPTED with Spaceman (SPECIAL)". */
+	private static final Pattern VISITOR = Pattern.compile("^\\s*(?<title>OFFER ACCEPTED) with .+ \\([A-Z ]+\\)\\s*$");
 	private static final Pattern BLOCK_LINE = Pattern.compile("^\\s{2,}(?<item>\\S.*)$");
 	private static final Pattern SEPARATOR = Pattern.compile("^\\s*[-=\u25AC]{8,}\\s*$");
 	/** The second line of a dye announcement, when it is a message of its own. */
@@ -37,6 +39,7 @@ public final class RewardParser {
 		String plain = message.plain();
 		inList = false;
 		Matcher matcher = BLOCK.matcher(plain);
+		matcher = matcher.matches() ? matcher : VISITOR.matcher(plain);
 
 		if (matcher.matches()) {
 			block = matcher.group("title");

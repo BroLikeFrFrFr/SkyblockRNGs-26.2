@@ -39,7 +39,10 @@ import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
 import com.brolikefrfr.skyblockrngs.client.registry.Sections;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem.Kind;
+import com.brolikefrfr.skyblockrngs.client.registry.Vincent;
 import com.brolikefrfr.skyblockrngs.client.sound.Sounds;
+import com.brolikefrfr.skyblockrngs.client.util.Colors;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -53,6 +56,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
 
 /** Commands that exist only on the client. Nothing typed here is sent to the server. */
@@ -65,7 +69,7 @@ public final class RngsCommands {
 	private static final List<String> SLAYERS = List.of("blaze", "enderman", "revenant", "wolf", "spider", "vampire");
 	private static final List<String> HELP = List.of("/srng - open the menu", "/srng items - every item with its picture, click one to test it",
 			"/srng checklist - how many of every item you dropped", "/srng checklist unique - check off the items you have",
-			"/srng test <item> - preview one drop",
+			"/srng dyes year <number> - the dyes Vincent boosts in that SkyBlock year", "/srng test <item> - preview one drop",
 			"/srng test random [dye|slayer] - preview a random drop", "/srng test all|enabled|favourites|dyes|slayer|<category>|pets|books - preview a list",
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
 			"/srng test doubled|deleted <item> - preview what the High Class Archfiend Helmet does", "/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
@@ -108,6 +112,8 @@ public final class RngsCommands {
 				.then(literal("checklist").executes(c -> open(() -> new ChecklistScreen(null, false)))
 						.then(literal("unique").executes(c -> open(() -> new ChecklistScreen(null, true)))))
 				.then(literal("checklists").executes(c -> open(() -> new ChecklistMenuScreen(null))))
+				.then(literal("dyes").executes(c -> dyes(c, thisYear())).then(literal("year").executes(c -> dyes(c, thisYear()))
+						.then(argument("number", IntegerArgumentType.integer()).executes(c -> dyes(c, IntegerArgumentType.getInteger(c, "number"))))))
 				.then(test())
 				.then(literal("enable").then(item(i -> rule(i, r -> r.enabled = true, " will always be shown."))))
 				.then(literal("disable").then(item(i -> rule(i, r -> r.enabled = false, " will not be shown."))))
@@ -323,6 +329,41 @@ public final class RngsCommands {
 		} catch (Equation.Mistake e) {
 			return fail(c, e.getMessage());
 		}
+	}
+
+	private static int thisYear() {
+		return Vincent.year(System.currentTimeMillis());
+	}
+
+	/** The dyes that Vincent boosts in a SkyBlock year. */
+	private static int dyes(CommandContext<FabricClientCommandSource> c, int year) {
+		if (year < Vincent.FIRST_YEAR || year > Vincent.LAST_YEAR) {
+			return fail(c, "Pick a year from " + Vincent.FIRST_YEAR + " to " + Vincent.LAST_YEAR + ". This is year " + thisYear() + ".");
+		}
+
+		long now = System.currentTimeMillis();
+		String when = year == thisYear() ? "now, ends in " + time(Vincent.begins(year + 1) - now) : year < thisYear() ? "over" : "starts in " + time(Vincent.begins(year) - now);
+		Vincent.Picks picks = Vincent.picks(year);
+		say(c, "Vincent's dyes in year " + year + " (" + when + "):");
+		c.getSource().sendFeedback(boost("2x", picks.doubled()));
+		c.getSource().sendFeedback(boost("2x", picks.alsoDoubled()));
+		c.getSource().sendFeedback(boost("3x", picks.tripled()));
+		return 1;
+	}
+
+	private static Component boost(String times, RngItem dye) {
+		// Dark dyes could not be read in chat.
+		int color = Colors.mix(dye.color(), 0xFFFFFF, Math.max(0, 0.5f - Colors.luminance(dye.color())) * 1.6f) & 0xFFFFFF;
+		MutableComponent line = Component.literal(" " + times + " ").withStyle(times.equals("3x") ? ChatFormatting.GOLD : ChatFormatting.GREEN);
+		return line.append(Component.literal(dye.name()).withColor(color));
+	}
+
+	/** For example "3d 4h", "4h 10m" or "10m". */
+	private static String time(long millis) {
+		long minutes = Math.max(1, millis / 60_000);
+		long days = minutes / 1440;
+		long hours = minutes / 60 % 24;
+		return days > 0 ? String.format(java.util.Locale.ROOT, "%,dd %dh", days, hours) : hours > 0 ? hours + "h " + minutes % 60 + "m" : minutes + "m";
 	}
 
 	private static int open(Supplier<net.minecraft.client.gui.screens.Screen> screen) {

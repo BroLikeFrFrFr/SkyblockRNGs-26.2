@@ -116,7 +116,7 @@ public final class HistoryPage extends Page {
 			selected.add(e);
 		}
 
-		ui.item(e.item() == null ? ItemStacks.unknown() : ItemStacks.of(e.item()), x + 18, y + 3, 1);
+		ui.item(e.item() == null ? ItemStacks.named(e.name()) : ItemStacks.of(e.item()), x + 18, y + 3, 1);
 		int textW = w - 38 - 146;
 		ui.text(e.name() + (e.quantity() > 1 ? " x" + e.quantity() : ""), x + 38, y + 3, textW, e.item() == null ? Theme.TEXT : 0xFF000000 | e.item().rarityColor());
 		ui.text(TIME.format(Instant.ofEpochMilli(e.time())) + (e.lootshare() ? " - loot share" : ""), x + 38, y + 13, textW, Theme.FAINT);

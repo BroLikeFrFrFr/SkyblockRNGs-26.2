@@ -86,6 +86,49 @@ class RewardProcessorTest {
 		assertEquals(List.of("chimera_1"), ids());
 	}
 
+	/** Both rarities of the Phoenix are red, so only the pet itself tells which one it is. */
+	@Test
+	void theItemTellsWhichPhoenixItWas() {
+		unannounced = true;
+		chat("\u00A7eWow! Steve found a \u00A7cPhoenix \u00A7epet!");
+		assertTrue(drops.isEmpty());
+		later(300);
+		chat("\u00A76\u00A7lPET DROP! \u00A7cPhoenix");
+		give("PHOENIX;8", 1);
+		assertEquals(List.of("very_special_phoenix"), ids());
+		later(200);
+		chat("[MVP+] Steve has obtained [Lvl 1] \u00A7cPhoenix!");
+		later(3000);
+		assertEquals(1, drops.stream().filter(d -> d.item() != null).count());
+	}
+
+	@Test
+	void aPhoenixInTheInventoryFirst() {
+		give("PHOENIX;7", 1);
+		later(100);
+		chat("\u00A7eWow! Steve found a \u00A7cPhoenix \u00A7epet!");
+		assertEquals(List.of("special_phoenix"), ids());
+	}
+
+	/** It goes to the stash when the inventory is full, and may be taken out moments later. */
+	@Test
+	void aPhoenixThatDoesNotArriveIsOneDrop() {
+		unannounced = true;
+		chat("\u00A7eWow! Steve found a \u00A7cPhoenix \u00A7epet!");
+		later(2600);
+		assertEquals(List.of("special_phoenix"), ids());
+		later(1000);
+		give("PHOENIX;8", 1);
+		assertEquals(1, drops.size());
+	}
+
+	@Test
+	void thePhoenixOfSomeoneElseIsNoDrop() {
+		chat("\u00A7eWow! Alex found a \u00A7cPhoenix \u00A7epet!");
+		later(5000);
+		assertTrue(drops.isEmpty());
+	}
+
 	@Test
 	void twoBooksAreTwoDrops() {
 		chat(BOOK);

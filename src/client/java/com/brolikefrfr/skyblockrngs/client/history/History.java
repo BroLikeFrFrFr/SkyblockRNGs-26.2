@@ -35,7 +35,9 @@ public final class History {
 	public record Entry(long time, String key, String name, String skyblockId, int quantity, String title, String category, String source,
 			String magicFind, boolean lootshare, boolean meter, Double price, Double chance) {
 		public RngItem item() {
-			return Registry.find(key);
+			RngItem item = Registry.find(key);
+			// It may have dropped before it was added to the list.
+			return item != null || skyblockId != null ? item : Registry.byName(name, -1, false);
 		}
 
 		/** A copy for watching again. It is marked as a replay, so it is not counted twice. */

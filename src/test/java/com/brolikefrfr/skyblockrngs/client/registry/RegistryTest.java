@@ -69,6 +69,18 @@ class RegistryTest {
 	}
 
 	@Test
+	void thePhoenixHasTwoRedRarities() {
+		assertEquals("special_phoenix", Registry.bySkyblockId("PHOENIX;7").id());
+		assertEquals("very_special_phoenix", Registry.bySkyblockId("PHOENIX;8").id());
+		assertEquals("special_phoenix", Registry.byName("Phoenix", 0xFF5555, true).id());
+		assertEquals("0.0000167% (1 in 6,000,000)", Registry.find("phoenix").chanceText());
+		assertEquals("0.00001% (1 in 10,000,000)", Registry.find("very_special_phoenix").chanceText());
+		assertEquals("Very Special", Registry.find("very_special_phoenix").tier().title());
+		assertEquals(1, Registry.lookalikes(Registry.find("phoenix")).size());
+		assertTrue(Registry.lookalikes(Registry.find("legendary_ender_dragon")).isEmpty());
+	}
+
+	@Test
 	void petsInARarityThatIsNotListedAreStillFound() {
 		RngItem common = Registry.byName("Baby Yeti", 0xFFFFFF, true);
 		RngItem legendary = Registry.byName("Baby Yeti", 0xFFAA00, true);
@@ -83,7 +95,7 @@ class RegistryTest {
 	@Test
 	void onlyPetsThatDropAreListed() {
 		assertEquals(java.util.Set.of("legendary_ender_dragon", "epic_ender_dragon", "legendary_spirit", "epic_spirit", "legendary_snowman", "common_scatha",
-				"legendary_ghoul"), Registry.all().stream().filter(i -> i.kind() == RngItem.Kind.PET).map(RngItem::id).collect(java.util.stream.Collectors.toSet()));
+				"legendary_ghoul", "special_phoenix", "very_special_phoenix"), Registry.all().stream().filter(i -> i.kind() == RngItem.Kind.PET).map(RngItem::id).collect(java.util.stream.Collectors.toSet()));
 		assertTrue(Registry.byName("Scatha", 0xFFFFFF, true).listed());
 		assertEquals("legendary_ghoul", Registry.byName("Ghoul", 0xFFAA00, true).id());
 		assertEquals("legendary_ghoul", Registry.find("ghoul").id());

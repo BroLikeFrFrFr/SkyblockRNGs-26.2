@@ -33,6 +33,7 @@ import com.brolikefrfr.skyblockrngs.client.gui.UiScreen;
 import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
+import com.brolikefrfr.skyblockrngs.client.registry.Looks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
 import com.brolikefrfr.skyblockrngs.client.registry.RngItem;
 import com.brolikefrfr.skyblockrngs.client.registry.Sources;
@@ -78,7 +79,20 @@ public class RngsClientGameTest implements FabricClientGameTest {
 				return;
 			}
 
+			if (Boolean.getBoolean("rngs.pack")) {
+				context.takeScreenshot("start");
+				context.waitTicks(100);
+				hypixelPack(context);
+				return;
+			}
+
+			if (Boolean.getBoolean("rngs.phoenix")) {
+				phoenix(context, world);
+				return;
+			}
+
 			reveals(context);
+			everyAnimation(context);
 			commands(context);
 			detection(context, world);
 			mobs(context, world);
@@ -96,6 +110,9 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			hudEditor(context);
 			itemList(context);
 			checklists(context, world);
+			looks(context, world);
+			dyeYears(context);
+			phoenix(context, world);
 			sizes(context);
 			hypixelPack(context);
 		}
@@ -224,8 +241,162 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.runOnClient(client -> Config.get().settings.unset(Settings.PRICE_UNKNOWN));
 	}
 
-	private static void commands(ClientGameTestContext context) {
-		int before = read(context, History.INSTANCE::totalDrops);
+	/** Plays every drop once and takes a picture of it. */
+	private static void everyAnimation(ClientGameTestContext context) {
+		for (RngItem item : Registry.all()) {
+			context.runOnClient(client -> {
+				QUEUE.clear();
+				QUEUE.preview(com.brolikefrfr.skyblockrngs.client.gui.Calculator.test(item));
+			});
+			context.waitFor(client -> item.id().equals(showing()));
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("every-" + item.id());
+		}
+
+		clear(context);
+	}
+
+	/** Drops that are not in the list, and messages from a real game log. */
+	private static void looks(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		clear(context);
+		tell(world, "\"CRAZY RARE DROP! (Paragon Shard) (+139 Magic Find)\"");
+		context.waitFor(client -> "paragon_shard".equals(showing()));
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("look-paragon");
+		clear(context);
+
+		for (String line : List.of("OFFER ACCEPTED with Spaceman (SPECIAL)", "", "  REWARDS", "    +75 Garden Experience", "    +100k Farming XP", "    +100 Brass",
+				"    \\u00a77\\u00a7cSpace Helmet", "    \\u00a77\\u00a76Overclocker 3000", "")) {
+			tell(world, "\"" + line + "\"");
+		}
+
+		context.waitFor(client -> "space_helmet".equals(showing()));
+		check(!read(context, () -> QUEUE.current().drop.test()), "the Space Helmet is a real drop");
+		context.runOnClient(client -> QUEUE.current().seek(1500));
+		context.takeScreenshot("look-space-helmet");
+		context.waitTicks(10);
+		check(read(context, QUEUE::waiting) == 0, "nothing else in the list plays");
+		clear(context);
+
+		for (String name : List.of("Primordial Shard", "Revenant Shard", "Molthorn Shard", "Zombie Soldier Shard", "Flora Shard", "Leech Supreme Fragment", "Rampart Leggings",
+				"Fire Protection VI")) {
+			tell(world, "\"CRAZY RARE DROP! (" + name + ") (+139 Magic Find)\"");
+			context.waitFor(client -> name.toLowerCase(java.util.Locale.ROOT).equals(showing()));
+			check(!read(context, () -> QUEUE.current().drop.icon().is(net.minecraft.world.item.Items.NETHER_STAR)), name + " has its own look");
+			context.waitFor(client -> ItemStacks.prepare(QUEUE.current().drop.icon()), 200);
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("look-" + name.toLowerCase(java.util.Locale.ROOT).replace(' ', '-'));
+			clear(context);
+		}
+
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		wall(context, "look-shards", read(context, () -> Looks.names().stream().filter(n -> n.endsWith(" Shard") || n.endsWith(" Fragment")).sorted().toList()));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+	}
+
+	/** Both rarities of the Phoenix: as a test, as a real drop with the pet, and in the item list. */
+	private static void phoenix(ClientGameTestContext context, TestSingleplayerContext world) {
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		clear(context);
+		shot(context, "srng test phoenix", "phoenix-special", 300, 1000, 1500, 2600);
+		shot(context, "srng test very_special_phoenix", "phoenix-very-special", 300, 1000, 1500, 2600);
+		clear(context);
+		String name = context.computeOnClient(client -> client.getUser().getName());
+		tell(world, "\"\\u00a7eWow! Alex found a \\u00a7cPhoenix \\u00a7epet!\"");
+		context.waitTicks(30);
+		check(read(context, RngsClientGameTest::showing) == null, "the Phoenix of someone else plays nothing");
+
+		for (String tier : List.of("SPECIAL", "VERY_SPECIAL")) {
+			String id = tier.toLowerCase(java.util.Locale.ROOT) + "_phoenix";
+			server(world, "clear @a");
+			context.waitTicks(10);
+			int before = read(context, History.INSTANCE::totalDrops);
+			tell(world, "\"\\u00a7eWow! " + name + " found a \\u00a7cPhoenix \\u00a7epet!\"");
+			context.waitTicks(4);
+			server(world, "give @a minecraft:player_head[minecraft:custom_data={id:\"PET\",petInfo:'{\"type\":\"PHOENIX\",\"tier\":\"" + tier + "\",\"exp\":0.0}'}]");
+			context.waitFor(client -> id.equals(showing()));
+			check(!read(context, () -> QUEUE.current().drop.test()), "it is a real drop");
+			context.runOnClient(client -> QUEUE.current().seek(1500));
+			context.takeScreenshot("phoenix-real-" + tier.toLowerCase(java.util.Locale.ROOT).replace('_', '-'));
+			clear(context);
+			context.waitTicks(40);
+			check(read(context, RngsClientGameTest::showing) == null && read(context, History.INSTANCE::totalDrops) == before + 1, "one drop is one animation");
+		}
+
+		context.runOnClient(client -> Config.get().settings.unset(Settings.ONLY_SKYBLOCK));
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(3);
+		RngsScreen menu = openMenu(context);
+		context.runOnClient(client -> menu.open("Items"));
+		context.waitTicks(3);
+		click(context, "Find an item");
+		context.getInput().typeChars("phoenix");
+		context.waitTicks(20);
+		context.takeScreenshot("phoenix-list");
+
+		for (String id : List.of("special_phoenix", "very_special_phoenix")) {
+			context.runOnClient(client -> menu.edit(new Scope(null, Registry.find(id)), "Items"));
+			context.waitTicks(20);
+			context.takeScreenshot("phoenix-details-" + id.replace('_', '-'));
+		}
+
+		context.runOnClient(client -> {
+			menu.edit(Scope.GLOBAL, "Items");
+			client.gui.setScreen(null);
+		});
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+	}
+
+	/** Many items next to each other. */
+	private static void wall(ClientGameTestContext context, String name, List<String> names) {
+		List<net.minecraft.world.item.ItemStack> stacks = context.computeOnClient(client -> names.stream().map(ItemStacks::named).toList());
+		List<String> stars = new java.util.ArrayList<>();
+
+		for (int i = 0; i < names.size(); i++) {
+			if (stacks.get(i).is(net.minecraft.world.item.Items.NETHER_STAR)) {
+				stars.add(names.get(i));
+			}
+		}
+
+		check(stars.isEmpty(), "without a look: " + stars);
+		context.waitFor(client -> stacks.stream().allMatch(ItemStacks::prepare), 1200);
+		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.Screen(net.minecraft.network.chat.Component.empty()) {
+			@Override
+			public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+				graphics.fill(0, 0, width, height, 0xFF20242C);
+			}
+
+			@Override
+			public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+				int columns = (width - 8) / 20;
+
+				for (int i = 0; i < stacks.size(); i++) {
+					graphics.fakeItem(stacks.get(i), 6 + i % columns * 20, 6 + i / columns * 20);
+				}
+			}
+		}));
+		context.waitTicks(20);
+		context.takeScreenshot(name);
+		context.runOnClient(client -> client.gui.setScreen(null));
+	}
+
+	private static void dyeYears(ClientGameTestContext context) {
+		SHOWN.clear();
+
+		for (String command : List.of("srng dyes", "srng dyes year 535", "srng dyes year 1000", "srng dyes year 500", "srng dyes year 3", "snrg dyes year")) {
+			command(context, command);
+		}
+
+		context.waitTicks(5);
+		context.takeScreenshot("dye-years");
+	}
+
+	private static void commands(ClientGameTestContext context) {		int before = read(context, History.INSTANCE::totalDrops);
 
 		for (String id : REQUESTED) {
 			command(context, "skyblockrngs test " + id);
@@ -1078,9 +1249,16 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 		context.runOnClient(client -> client.gui.setScreen(null));
 
-		for (String id : List.of("judgement_core", "divans_alloy", "dark_claymore", "necrons_handle", "overflux_capacitor")) {
-			shot(context, "srng test " + id, "pack-" + id, 1500);
+		for (RngItem item : read(context, Registry::all)) {
+			if (item.packModel() != null) {
+				shot(context, "srng test " + item.id(), "pack-" + item.id(), 1500);
+			}
 		}
+
+		List<String> gone = read(context, () -> Looks.names().stream().filter(n -> Looks.find(n).packModel() != null
+				&& !ItemStacks.modelLoaded(net.minecraft.resources.Identifier.parse(Looks.find(n).packModel()))).toList());
+		System.out.println("[pack] looks missing from the pack: " + gone.size() + " " + gone);
+		wall(context, "pack-shards", read(context, () -> Looks.names().stream().filter(n -> n.endsWith(" Shard") || n.endsWith(" Fragment")).sorted().toList()));
 	}
 
 	private static double[] locate(net.minecraft.client.gui.screens.Screen screen, String label) {

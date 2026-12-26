@@ -16,6 +16,8 @@ final class RewardText {
 	private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((?<inner>[^()]+)\\)$");
 	private static final Pattern LEADING_AMOUNT = Pattern.compile("^\\(?(?<amount>\\d[\\d,]*)\\)?x\\s+");
 	private static final Pattern TRAILING_AMOUNT = Pattern.compile("\\s+x(?<amount>\\d[\\d,]*)$");
+	/** Shards from loot share: "3 Paragon Shards". */
+	private static final Pattern SHARDS = Pattern.compile("^(?<amount>\\d[\\d,]*) (?<name>\\S.* Shard)s?$");
 	private static final Pattern DECORATION = Pattern.compile("^(?:\\[Lvl \\d+]\\s*|[^\\p{L}\\p{N}(\\[]+)+");
 
 	private RewardText() {
@@ -75,6 +77,14 @@ final class RewardText {
 		if (matcher.find()) {
 			amount = number(matcher.group("amount"));
 			name = name.substring(0, matcher.start());
+		}
+
+		matcher = SHARDS.matcher(name);
+
+		if (matcher.matches()) {
+			amount = number(matcher.group("amount"));
+			at += matcher.start("name");
+			name = matcher.group("name");
 		}
 
 		matcher = DECORATION.matcher(name);

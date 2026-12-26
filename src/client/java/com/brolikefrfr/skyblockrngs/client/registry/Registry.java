@@ -112,7 +112,7 @@ public final class Registry {
 		String[] parts = id == null || found != null ? new String[0] : id.split(";");
 
 		// Not every rarity of a pet has an entry. Another rarity is still the same pet.
-		if (parts.length == 2 && parts[1].matches("[0-5]")) {
+		if (parts.length == 2 && parts[1].matches("[0-8]")) {
 			return inTier(BY_ID.values().stream().filter(i -> i.kind() == RngItem.Kind.PET && i.skyblockId().startsWith(parts[0] + ";")).toList(),
 					Tier.values()[Integer.parseInt(parts[1])]);
 		}
@@ -147,7 +147,13 @@ public final class Registry {
 				.or(() -> pets.stream().min(Comparator.comparing(RngItem::listed)).map(i -> i.withTier(tier))).orElse(null);
 	}
 
-	private static String normalise(String name) {
+	/** The same pet in other rarities with the same colour. A message about one of them does not tell which it is. */
+	public static List<RngItem> lookalikes(RngItem item) {
+		return item == null || item.kind() != RngItem.Kind.PET ? List.of() : BY_NAME.getOrDefault(normalise(item.name()), List.of()).stream()
+				.filter(i -> i.tier() != item.tier() && i.tier().color == item.tier().color).toList();
+	}
+
+	static String normalise(String name) {
 		return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").strip();
 	}
 }

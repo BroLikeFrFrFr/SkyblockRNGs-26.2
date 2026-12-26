@@ -129,7 +129,7 @@ public final class Sections {
 			Winter = Red Gift|Reindrake
 			Spooky Festival = Grim Reaper|Headless Horseman
 			The Rift = Bacte
-			Mobs everywhere = Sneaky Creeper|Runic
+			Mobs everywhere = Sneaky Creeper|Runic|Any mob on
 			Shops and more = [Ss]hop|Dark Auction|Raffle|Brewing
 			""".replace("{water}", WATER).replace("{lava}", LAVA).replace("{spooky}", SPOOKY).replace("{winter}", WINTER).replace("{sharks}", SHARKS)
 			.replace("{bayou}", BAYOU).replace("{lotus}", LOTUS).replace("{marsh}", MARSH).replace("{canyon}", CANYON);

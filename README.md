@@ -2,7 +2,7 @@
 
 A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
-- 198 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
+- 201 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
 - Shows the chance of the drop on the animation, for the mob or place it came from, with your Magic Find when the drop message says it.
 - Click an item in the menu to see everything that drops it, with the chance of each one and a calculator for your real chance.
 - Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
@@ -14,6 +14,14 @@ A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel
 - Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves, sends messages or changes what is sent to the server, and it collects nothing.
 
 Feel free to share the mod if you enjoy it but i am personally not promoting it just a fun project.
+
+## New in 1.0.5
+
+- The Phoenix pet plays the animation, as Special and as Very Special.
+- The Paragon Shard shows its real look, not a nether star. So do the other shards, fragments and items that are not in the list.
+- Shards you get from loot share are recognised.
+- Rewards from Garden visitors play the animation, such as the Space Helmet.
+- `/srng dyes year <number>` predicts which dyes Vincent boosts in that SkyBlock year.
 
 ## New in 1.0.4
 
@@ -34,7 +42,7 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.4+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.5+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
@@ -48,6 +56,7 @@ In Prism Launcher:
 | `/srng checklist` | Shows how many of every item you dropped |
 | `/srng checklist unique` | Lets you check off the items you have |
 | `/srng checklists` | Two buttons, one for each checklist |
+| `/srng dyes year <number>` | Shows which dyes Vincent boosts in that SkyBlock year, from 489 to 9999. Without a number it shows this year |
 | `/srng test <item>` | Previews a drop, for example `chimera` or `mythological_dye` |
 | `/srng test random`, `random dye`, `random slayer` | Previews a random drop |
 | `/srng test all`, `enabled`, `favourites`, `dyes`, `slayer`, `pets`, `books` | Previews a list |
@@ -77,7 +86,7 @@ Which drops you see is decided in this order:
 1. An item you turned on or off yourself stays that way.
 2. Favourites are always shown, unless you switch that off.
 3. The dyes that are sold in shops (Bingo Blue, Chocolate, Pure White and Pure Black) are off until you turn them on.
-4. Drops worth less than the minimum value, 15M coins by default, play no animation, but are still added to the history. When no price is known, only the most wanted items are shown. 17 wanted items, such as the Mythological Dye, Minos Relic and Manti-core, ignore this limit.
+4. Drops worth less than the minimum value, 15M coins by default, play no animation, but are still added to the history. When no price is known, only the most wanted items are shown. 20 wanted items, such as the Mythological Dye, Minos Relic and Manti-core, ignore this limit.
 5. Dyes are shown, unless you switch that off.
 6. Then the mode and the rules on the Filters page apply. Items with a base chance of 5% or more, and items that are crafted or bought, never play an animation.
 
@@ -129,7 +138,7 @@ All settings are in `config/skyblockrngs`. Damaged files are copied to `backups`
 SkyBlock items get their looks in one of two ways, and the mod uses the same sources:
 
 1. **Hypixel's SkyBlock resource pack.** When it is loaded, items with their own model in it use that model.
-2. **Player heads.** 122 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
+2. **Player heads.** 125 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
 
 Without the resource pack, about 30 newer items that only exist in that pack are shown as a similar vanilla item. When the drop was found in your inventory, the real item is always used.
 

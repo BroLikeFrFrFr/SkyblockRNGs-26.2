@@ -94,6 +94,18 @@ final class Handlers {
 		}
 	}
 
+	/** "Wow! Player found a Phoenix pet!" is sent to everyone. The item tells which rarity it is. */
+	private static final class Announcements implements RewardHandler {
+		private static final Pattern PATTERN = Pattern.compile("^\\s*Wow!\\s+" + RANK + "(?<player>\\w{1,16}) found an? (?<item>.+?) [Pp]et!.*$");
+
+		@Override
+		public Reward read(ChatMessage message) {
+			Matcher matcher = PATTERN.matcher(message.plain());
+			return matcher.matches() && matcher.group("player").equalsIgnoreCase(message.ownName())
+					? RewardText.read(message, matcher.start("item"), matcher.group("item"), "WOW!", null, Drop.Origin.REWARD) : null;
+		}
+	}
+
 	/** "RARE REWARD! Player found a Recombobulator 3000 in their Obsidian Chest!". */
 	private static final class Chests implements RewardHandler {
 		private static final Pattern PATTERN = Pattern.compile(
@@ -181,7 +193,7 @@ final class Handlers {
 		}
 	}
 
-	static final List<RewardHandler> ALL = List.of(new TitledDrops(), new Dyes(), new Pets(), new Chests(), new Catches(), new Trophies(), new Crops(), new LootShare(), new Gifts());
+	static final List<RewardHandler> ALL = List.of(new TitledDrops(), new Dyes(), new Pets(), new Announcements(), new Chests(), new Catches(), new Trophies(), new Crops(), new LootShare(), new Gifts());
 
 	private Handlers() {
 	}

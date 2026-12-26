@@ -452,6 +452,12 @@
 	"legendary_snowman": [
 		{"chance": 0.0516, "from": "Red Gift"}
 	],
+	"special_phoenix": [
+		{"chance": 0.0000166667, "from": "Any mob on a public island or in a dungeon"}
+	],
+	"very_special_phoenix": [
+		{"chance": 0.00001, "from": "Any mob on a public island or in a dungeon"}
+	],
 	"exp_share_core": [
 		{"chance": 0.02, "mobs": ["Sneaky Creeper"]},
 		{"chance": 0.01, "mobs": ["Emerald Slime", "Lapis Zombie", "Lapis Zombie (Stranded)", "Miner Skeleton", "Miner Zombie", "Redstone Piglin", "Redstone Pigman (Stranded)"]}
@@ -639,6 +645,10 @@
 	"smite_7": [
 		{"chance": 0.075, "mobs": ["Revenant Horror V"]},
 		{"chance": 0.0286, "from": "Metaphysical Experiments"}
+	],
+	"paragon_shard": [
+		{"chance": 0.2, "mobs": ["Revenant Horror V", "Tarantula Broodfather V", "Sven Packmaster V"]},
+		{"chance": 0.1, "mobs": ["Revenant Horror IV", "Tarantula Broodfather IV", "Sven Packmaster IV", "Voidgloom Seraph IV", "Inferno Demonlord IV"]}
 	],
 	"legendary_ghoul": [
 		{"chance": 0.1, "mobs": ["Golden Ghoul"]},
