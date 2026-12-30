@@ -93,7 +93,7 @@ public final class ChecklistScreen extends UiScreen {
 	}
 
 	/** Dark rarities such as Epic get a little lighter, because the rows of some styles are not dark. */
-	private static int nameColor(int rarity) {
+	static int nameColor(int rarity) {
 		return Colors.mix(0xFF000000 | rarity, 0xFFFFFFFF, Math.max(0, 0.5f - Colors.luminance(rarity)) * 1.6f);
 	}
 

@@ -50,6 +50,8 @@ public final class Ui {
 	public boolean held;
 	public boolean animations = true;
 	private boolean pressed;
+	private boolean pressedRight;
+	private boolean pressedMiddle;
 	private double scroll;
 	private boolean blocked;
 	private long lastFrame;
@@ -120,6 +122,8 @@ public final class Ui {
 
 		pressedField = null;
 		pressed = false;
+		pressedRight = false;
+		pressedMiddle = false;
 		scroll = 0;
 		lastHits = hits;
 	}
@@ -129,6 +133,14 @@ public final class Ui {
 	public void press() {
 		pressed = true;
 		held = true;
+	}
+
+	public void pressRight() {
+		pressedRight = true;
+	}
+
+	public void pressMiddle() {
+		pressedMiddle = true;
 	}
 
 	public void release() {
@@ -164,6 +176,14 @@ public final class Ui {
 
 	public boolean clicked(int x, int y, int w, int h) {
 		return pressed && hover(x, y, w, h);
+	}
+
+	public boolean rightClicked(int x, int y, int w, int h) {
+		return pressedRight && hover(x, y, w, h);
+	}
+
+	public boolean middleClicked(int x, int y, int w, int h) {
+		return pressedMiddle && hover(x, y, w, h);
 	}
 
 	/** Whether the area with this ID is being dragged. */

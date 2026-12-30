@@ -2,8 +2,8 @@
 
 The licence of SkyblockRNGs does not cover these.
 
-- Item names, SkyBlock IDs and texture links in `assets/skyblockrngs/registry` and `assets/skyblockrngs/looks.tsv` come partly from the [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under the MIT License below, and partly from the [Hypixel API](https://api.hypixel.net).
-- Drop chances and dye information come from the [Hypixel SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki).
+- Item names, SkyBlock IDs and texture links in `assets/skyblockrngs/registry` and `assets/skyblockrngs/looks.tsv`, and the recipes in `assets/skyblockrngs/accessories.tsv`, come partly from the [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), under the MIT License below, and partly from the [Hypixel API](https://api.hypixel.net).
+- Drop chances, dye information and where accessories come from are taken from the [Hypixel SkyBlock Wiki](https://hypixelskyblock.minecraft.wiki).
 - Prices come from the Hypixel API, lb.tricked.pro and sky.coflnet.com.
 - SkyBlock and its item textures belong to Hypixel, and Minecraft belongs to Mojang. This mod is not made or approved by either of them.
 

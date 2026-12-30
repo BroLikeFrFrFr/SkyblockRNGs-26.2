@@ -58,14 +58,14 @@ class AnimationQueueTest {
 	@Test
 	void dropsPlayInOrderWithAGap() {
 		queue.play(real("chimera"));
-		queue.play(real("smite_7"));
+		queue.play(real("ender_slayer_7"));
 		run(100);
 		assertEquals("chimera_1", showing());
 		assertEquals(1, queue.waiting());
 		run(3000);
 		assertNull(showing(), "short pause");
 		run(300);
-		assertEquals("smite_7", showing());
+		assertEquals("ender_slayer_7", showing());
 	}
 
 	@Test
@@ -73,7 +73,7 @@ class AnimationQueueTest {
 		Config.get().settings.set(Settings.PRICE_UNKNOWN, true);
 		queue.play(real("chimera"));
 		run(100);
-		queue.play(real("smite_7"));
+		queue.play(real("ender_slayer_7"));
 		assertNull(queue.coins());
 		run(3000);
 		assertNull(showing());
@@ -81,7 +81,7 @@ class AnimationQueueTest {
 		run(500);
 		assertNull(showing(), "the next drop waits for the coins");
 		run(700);
-		assertEquals("smite_7", showing());
+		assertEquals("ender_slayer_7", showing());
 		assertNull(queue.coins());
 		run(3000);
 		assertNotNull(queue.coins());
@@ -116,7 +116,7 @@ class AnimationQueueTest {
 
 	@Test
 	void identicalWaitingDropsAreGrouped() {
-		queue.play(real("smite_7"));
+		queue.play(real("ender_slayer_7"));
 		run(50);
 		queue.play(real("chimera"));
 		queue.play(real("chimera"));
@@ -159,14 +159,14 @@ class AnimationQueueTest {
 
 	@Test
 	void testListsCanBeControlled() {
-		queue.tests.start(List.of(test("chimera"), test("smite_7"), test("sharpness_7")));
+		queue.tests.start(List.of(test("chimera"), test("ender_slayer_7"), test("sharpness_7")));
 		run(100);
 		assertEquals("chimera_1", showing());
 		assertEquals(1, queue.tests.position());
 		assertEquals(3, queue.tests.size());
 		queue.tests.skip();
 		run(40);
-		assertEquals("smite_7", showing());
+		assertEquals("ender_slayer_7", showing());
 		queue.tests.previous();
 		run(40);
 		assertEquals("chimera_1", showing());
@@ -176,7 +176,7 @@ class AnimationQueueTest {
 		assertEquals(time, queue.current().time());
 		queue.tests.resume();
 		run(3700);
-		assertEquals("smite_7", showing());
+		assertEquals("ender_slayer_7", showing());
 		queue.tests.restart();
 		run(40);
 		assertEquals("chimera_1", showing());
@@ -188,7 +188,7 @@ class AnimationQueueTest {
 
 	@Test
 	void aRealDropInterruptsATestWhichThenContinues() {
-		queue.tests.start(List.of(test("chimera"), test("smite_7")));
+		queue.tests.start(List.of(test("chimera"), test("ender_slayer_7")));
 		run(200);
 		queue.play(real("sharpness_7"));
 		run(40);
@@ -207,9 +207,9 @@ class AnimationQueueTest {
 		Config.get().settings.set(Settings.PRICE_UNKNOWN, true);
 		queue.play(real("chimera"));
 		run(100);
-		queue.play(real("smite_7").withQuantity(2));
-		queue.play(real("smite_7").asDeleted());
-		queue.play(real("smite_7").withQuantity(2));
+		queue.play(real("ender_slayer_7").withQuantity(2));
+		queue.play(real("ender_slayer_7").asDeleted());
+		queue.play(real("ender_slayer_7").withQuantity(2));
 		assertEquals(2, queue.waiting());
 		assertEquals(4, queue.waitingDrops().getFirst().quantity());
 		queue.clear();

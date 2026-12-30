@@ -50,7 +50,7 @@ public final class History {
 	}
 
 	/** Saves in the background, one file after the other. */
-	static final ExecutorService WRITER = Executors.newSingleThreadExecutor(task -> {
+	public static final ExecutorService WRITER = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "SkyblockRNGs history");
 		thread.setDaemon(true);
 		return thread;

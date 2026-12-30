@@ -186,6 +186,21 @@ public final class Prices {
 		};
 	}
 
+	/** What one item costs to buy right now, by its SkyBlock ID, or null when prices are off or it is not known. */
+	public Double price(String id) {
+		if (!Config.get().settings.on(Settings.PRICES)) {
+			return null;
+		}
+
+		Bazaar onBazaar = bazaar.get(id);
+		return onBazaar != null ? (Double) market(onBazaar) : smart(lowestBin.get(id), sold.get(id));
+	}
+
+	/** Whether an item is traded on the Bazaar. Without the list of it, everything may be. */
+	public boolean onBazaar(String id) {
+		return bazaar.isEmpty() || bazaar.containsKey(id);
+	}
+
 	/** A sell offer, but never far above what buyers pay right now: a few silly offers can make up the whole list. */
 	private static double market(Bazaar b) {
 		return b.sellOffer > 0 && b.instantSell > 0 ? Math.min(b.sellOffer, b.instantSell * 1.25) : Math.max(b.sellOffer, b.instantSell);

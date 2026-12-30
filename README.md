@@ -2,7 +2,7 @@
 
 A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel SkyBlock, the item pops up in front of you the way a Totem of Undying does, with a glow, light rays and particles in the colour of the item's rarity.
 
-- 201 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
+- 199 rare drops from 17 sources, with 42 dyes, and the base chance of each one. Common and guaranteed items are left out. Drops worth less than 15M coins play no animation by default, except for a few wanted ones such as the Mythological Dye. You can change that limit and every single item.
 - Shows the chance of the drop on the animation, for the mob or place it came from, with your Magic Find when the drop message says it.
 - Click an item in the menu to see everything that drops it, with the chance of each one and a calculator for your real chance.
 - Shows what the drop is worth after the reveal, from prices that compare the lowest BIN with real sales.
@@ -10,10 +10,17 @@ A client-side Fabric mod for Minecraft 26.2. When you get a rare drop in Hypixel
 - Works with the High Class Archfiend Helmet: a doubled drop shows how many you got, and a deleted one can say so. See [Settings](#settings).
 - Items look the way they do in SkyBlock: a Warden Heart looks like a Warden Heart. See [Textures](#textures).
 - Checklists of every item: one with how many you dropped, and one to check off what you have. See [Checklists](#checklists).
+- `/srng mp` shows the next best Magical Power to get. See [Magical Power](#magical-power).
 - Everything can be changed: timing, movement, effects, text, sounds and position, for all drops, for one source or for one item.
-- Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves, sends messages or changes what is sent to the server, and it collects nothing.
+- Only cosmetic. The mod reads your chat and inventory, and hides the messages of your own drops from your chat. You can show them again with **Your drop messages** on the General page. It never clicks, moves or writes in chat for you, and it collects nothing. The only thing it sends is a command (`/ahs`, `/bz` or `/recipe`), once, when you click an accessory in the Magical Power menu.
 
 Feel free to share the mod if you enjoy it but i am personally not promoting it just a fun project.
+
+## New in 1.0.6
+
+- `/srng mp` shows the next best Magical Power to get, and whether buying, crafting, upgrading or recombobulating is cheaper. It also shows up next to your accessory bag and updates with every page.
+- The Miscellaneous page says Horizontal and Vertical.
+- Smite VII and the Ghoul pet are gone, because they do not drop anymore.
 
 ## New in 1.0.5
 
@@ -42,12 +49,12 @@ In Prism Launcher:
 1. Choose **Add Instance**, pick version **26.2** and the mod loader **Fabric**, and press **OK**.
 2. Select the instance, choose **Edit**, then **Mods**.
 3. Choose **Download mods**, search for **Fabric API** and install it.
-4. Choose **Add file** and pick `SkyblockRNGs-1.0.5+26.2.jar`.
+4. Choose **Add file** and pick `SkyblockRNGs-1.0.6+26.2.jar`.
 5. Start the game, join any world and type `/srng test warden_heart`.
 
 ## Commands
 
-`/skyblockrngs`, `/srng`, `/sbrng`, `/srngs` and `/snrg` all do the same. Tab completes everything. Nothing you type here is sent to the server.
+`/skyblockrngs`, `/srng`, `/sbrng`, `/srngs` and `/snrg` all do the same. Tab completes everything. These commands are not sent to the server.
 
 | Command | What it does |
 | --- | --- |
@@ -56,6 +63,7 @@ In Prism Launcher:
 | `/srng checklist` | Shows how many of every item you dropped |
 | `/srng checklist unique` | Lets you check off the items you have |
 | `/srng checklists` | Two buttons, one for each checklist |
+| `/srng mp` | Shows the next best Magical Power to get, and what comes after that |
 | `/srng dyes year <number>` | Shows which dyes Vincent boosts in that SkyBlock year, from 489 to 9999. Without a number it shows this year |
 | `/srng test <item>` | Previews a drop, for example `chimera` or `mythological_dye` |
 | `/srng test random`, `random dye`, `random slayer` | Previews a random drop |
@@ -118,6 +126,25 @@ Both have a search, categories and sub categories, and use the menu style you ch
 
 The mod can only count drops from after you installed it. When you update from an older version, the numbers start with the drops in your history.
 
+## Magical Power
+
+Open your accessory bag, and your next best Magical Power (the game calls it Accessory Power now) shows up next to it. It updates with every page you turn to. Look at every page once, then nothing is missing.
+
+`/srng mp` opens the big menu. It lists everything you can get next, sorted by coins for each Magical Power, so the cheapest one is on top. Point at one to see:
+
+- what it costs to buy, to craft or upgrade, and to recombobulate the one you have
+- which of these is better right now, and by how much
+- what the recipe needs
+
+Clicks work here and next to the bag:
+
+- **Left click** searches for the accessory in the Auction House (`/ahs`)
+- **Right click** opens the Bazaar for the ingredient you need the most of, or for a Recombobulator (`/bz`)
+- **Middle click** shows its recipe (`/recipe`)
+
+What nobody sells comes last, with where to get it. The **Soulbound** tab has every soulbound accessory that you still need.
+
+On the Miscellaneous page you can put the one next to the bag on the left, on the right, or turn it off. When it is off, the big menu opens after you looked at every page.
 ## Prices and chances
 
 The mod downloads three public price lists every 15 minutes: Hypixel's Bazaar, the lowest BINs from lb.tricked.pro and recent sales from sky.coflnet.com. Nothing about you is sent, but these sites see your internet address like any site you visit. You can turn it off under Advanced, Prices.
@@ -138,7 +165,7 @@ All settings are in `config/skyblockrngs`. Damaged files are copied to `backups`
 SkyBlock items get their looks in one of two ways, and the mod uses the same sources:
 
 1. **Hypixel's SkyBlock resource pack.** When it is loaded, items with their own model in it use that model.
-2. **Player heads.** 125 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
+2. **Player heads.** 124 items are heads. Their textures are loaded from Mojang's texture server, as on Hypixel.
 
 Without the resource pack, about 30 newer items that only exist in that pack are shown as a similar vanilla item. When the drop was found in your inventory, the real item is always used.
 

@@ -6,6 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.brolikefrfr.skyblockrngs.SkyblockRNGs;
+import com.brolikefrfr.skyblockrngs.client.accessories.AccessoryBag;
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.config.Settings;
@@ -85,6 +86,7 @@ public final class DropDetector {
 		String plain = message.getString().replaceAll("\u00A7.", "");
 		Kills.INSTANCE.read(plain, now);
 		Place.INSTANCE.read(plain);
+		AccessoryBag.INSTANCE.chat(plain);
 		played = false;
 
 		if (reward != null) {

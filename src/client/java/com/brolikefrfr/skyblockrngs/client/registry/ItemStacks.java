@@ -115,6 +115,18 @@ public final class ItemStacks {
 		return skyblockId(tag.getCompound("ExtraAttributes").orElse(tag));
 	}
 
+	/** Whether the rarity of a real item was raised with a Recombobulator 3000. */
+	public static boolean recombobulated(ItemStack stack) {
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+
+		if (data == null) {
+			return false;
+		}
+
+		CompoundTag tag = data.copyTag();
+		return tag.getCompound("ExtraAttributes").orElse(tag).getIntOr("rarity_upgrades", 0) > 0;
+	}
+
 	static String skyblockId(CompoundTag tag) {
 		String id = tag.getString("id").orElse("");
 

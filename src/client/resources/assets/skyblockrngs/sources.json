@@ -642,17 +642,9 @@
 		{"chance": 0.2, "mobs": ["Revenant Horror V"]},
 		{"chance": 0.1, "mobs": ["Revenant Horror IV"]}
 	],
-	"smite_7": [
-		{"chance": 0.075, "mobs": ["Revenant Horror V"]},
-		{"chance": 0.0286, "from": "Metaphysical Experiments"}
-	],
 	"paragon_shard": [
 		{"chance": 0.2, "mobs": ["Revenant Horror V", "Tarantula Broodfather V", "Sven Packmaster V"]},
 		{"chance": 0.1, "mobs": ["Revenant Horror IV", "Tarantula Broodfather IV", "Sven Packmaster IV", "Voidgloom Seraph IV", "Inferno Demonlord IV"]}
-	],
-	"legendary_ghoul": [
-		{"chance": 0.1, "mobs": ["Golden Ghoul"]},
-		{"chance": 0.025, "mobs": ["Crypt Ghoul"]}
 	],
 	"digested_mosquito": [
 		{"chance": 0.1, "mobs": ["Tarantula Broodfather IV", "Tarantula Broodfather V"]}

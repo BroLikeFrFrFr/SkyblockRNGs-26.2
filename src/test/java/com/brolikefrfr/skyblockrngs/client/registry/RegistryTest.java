@@ -95,22 +95,17 @@ class RegistryTest {
 	@Test
 	void onlyPetsThatDropAreListed() {
 		assertEquals(java.util.Set.of("legendary_ender_dragon", "epic_ender_dragon", "legendary_spirit", "epic_spirit", "legendary_snowman", "common_scatha",
-				"legendary_ghoul", "special_phoenix", "very_special_phoenix"), Registry.all().stream().filter(i -> i.kind() == RngItem.Kind.PET).map(RngItem::id).collect(java.util.stream.Collectors.toSet()));
+				"special_phoenix", "very_special_phoenix"), Registry.all().stream().filter(i -> i.kind() == RngItem.Kind.PET).map(RngItem::id).collect(java.util.stream.Collectors.toSet()));
 		assertTrue(Registry.byName("Scatha", 0xFFFFFF, true).listed());
-		assertEquals("legendary_ghoul", Registry.byName("Ghoul", 0xFFAA00, true).id());
-		assertEquals("legendary_ghoul", Registry.find("ghoul").id());
 
-		// The other rarities of the Ghoul are based on the common one, which is left out.
-		for (int color : new int[] {0xFFFFFF, 0x55FF55, 0x5555FF, 0xAA00AA}) {
-			assertFalse(Registry.byName("Ghoul", color, true).listed());
-		}
-
-		for (String pet : new String[] {"Hound", "Bal", "Enderman", "Slug"}) {
+		for (String pet : new String[] {"Ghoul", "Hound", "Bal", "Enderman", "Slug"}) {
 			assertFalse(Registry.byName(pet, 0xFFFFFF, true).listed(), pet);
 			assertFalse(Registry.byName(pet, 0xFFAA00, true).listed(), pet);
 		}
 
 		assertFalse(Registry.bySkyblockId("SLUG;3").listed());
+		assertNull(Registry.find("smite_7"), "Smite VII is the Severed Hand now");
+		assertTrue(Registry.find("severed_hand").listed());
 	}
 
 	@Test

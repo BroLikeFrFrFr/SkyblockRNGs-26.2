@@ -54,6 +54,10 @@ public abstract class UiScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
 			ui.press();
+		} else if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+			ui.pressRight();
+		} else if (event.button() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+			ui.pressMiddle();
 		}
 
 		return true;

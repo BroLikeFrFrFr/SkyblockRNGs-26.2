@@ -153,7 +153,7 @@ public final class Registry {
 				.filter(i -> i.tier() != item.tier() && i.tier().color == item.tier().color).toList();
 	}
 
-	static String normalise(String name) {
+	public static String normalise(String name) {
 		return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").strip();
 	}
 }

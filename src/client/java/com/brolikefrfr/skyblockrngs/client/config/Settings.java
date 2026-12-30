@@ -105,13 +105,16 @@ public final class Settings {
 	public static final Option COOLDOWN_READY = SET.toggle("misc.cooldown_ready", "Show when it is ready", true, "Off: the box is only there while something is on cooldown.");
 	public static final Option COOLDOWN_KEEP = SET.toggle("misc.cooldown_keep", "Keep after switching items", true, "Cooldowns that still run stay on the screen when you hold something else.");
 	public static final Option COOLDOWN_SIZE = SET.num("misc.cooldown_size", "Size", 1, 0.5, 3, 0.05, "Size of the cooldown box.");
-	public static final Option COOLDOWN_X = SET.num("misc.cooldown_x", "Sideways", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
-	public static final Option COOLDOWN_Y = SET.num("misc.cooldown_y", "Height", 0.1, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
+	public static final Option COOLDOWN_X = SET.num("misc.cooldown_x", "Horizontal", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
+	public static final Option COOLDOWN_Y = SET.num("misc.cooldown_y", "Vertical", 0.1, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
 	public static final Option RAGNAROCK = SET.at(MISC, "Ragnarock").toggle("misc.ragnarock", "Show the Strength you gained", true,
 			"After casting Ragnarock it shows how much Strength you got and how long it lasts.");
 	public static final Option RAGNAROCK_SIZE = SET.num("misc.ragnarock_size", "Size", 1, 0.5, 3, 0.05, "Size of the text.");
-	public static final Option RAGNAROCK_X = SET.num("misc.ragnarock_x", "Sideways", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
-	public static final Option RAGNAROCK_Y = SET.num("misc.ragnarock_y", "Height", -0.12, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
+	public static final Option RAGNAROCK_X = SET.num("misc.ragnarock_x", "Horizontal", 0, -0.5, 0.5, 0.01, "0 is the middle of the screen. You can also drag it with /srng guis.");
+	public static final Option RAGNAROCK_Y = SET.num("misc.ragnarock_y", "Vertical", -0.12, -0.5, 0.5, 0.01, "0 is the middle of the screen, higher values are lower.");
+
+	public static final Option MP_SIDE = SET.at(MISC, "Magical Power").choice("misc.mp_side", "Next to the accessory bag", "Left", List.of("Left", "Right", "Off"),
+			"Shows your next best MP next to your accessory bag, and updates it with every page you turn to. Off: /srng mp opens after you looked at every page.");
 
 	private Settings() {
 	}

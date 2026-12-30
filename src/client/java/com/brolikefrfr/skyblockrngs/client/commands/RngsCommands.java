@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import com.brolikefrfr.skyblockrngs.SkyblockRNGs;
 import com.brolikefrfr.skyblockrngs.client.SkyblockRNGsClient;
+import com.brolikefrfr.skyblockrngs.client.accessories.AccessoryBag;
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.animation.TestRun;
 import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
@@ -28,6 +29,7 @@ import com.brolikefrfr.skyblockrngs.client.gui.ChecklistMenuScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ChecklistScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
+import com.brolikefrfr.skyblockrngs.client.gui.MpScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.history.Checklist;
@@ -69,7 +71,7 @@ public final class RngsCommands {
 	private static final List<String> SLAYERS = List.of("blaze", "enderman", "revenant", "wolf", "spider", "vampire");
 	private static final List<String> HELP = List.of("/srng - open the menu", "/srng items - every item with its picture, click one to test it",
 			"/srng checklist - how many of every item you dropped", "/srng checklist unique - check off the items you have",
-			"/srng dyes year <number> - the dyes Vincent boosts in that SkyBlock year", "/srng test <item> - preview one drop",
+			"/srng mp - the next best Magical Power to get", "/srng dyes year <number> - the dyes Vincent boosts in that SkyBlock year", "/srng test <item> - preview one drop",
 			"/srng test random [dye|slayer] - preview a random drop", "/srng test all|enabled|favourites|dyes|slayer|<category>|pets|books - preview a list",
 			"/srng test stop|pause|resume|skip|previous|restart - control the list", "/srng test lootshare|meter <item> - preview a loot share or RNG Meter drop",
 			"/srng test doubled|deleted <item> - preview what the High Class Archfiend Helmet does", "/srng test preset <name> - preview a preset", "/srng test sound <id> - play a sound", "/srng enable|disable|favourite|unfavourite <item>",
@@ -112,6 +114,7 @@ public final class RngsCommands {
 				.then(literal("checklist").executes(c -> open(() -> new ChecklistScreen(null, false)))
 						.then(literal("unique").executes(c -> open(() -> new ChecklistScreen(null, true)))))
 				.then(literal("checklists").executes(c -> open(() -> new ChecklistMenuScreen(null))))
+				.then(literal("mp").executes(c -> open(() -> new MpScreen(null))))
 				.then(literal("dyes").executes(c -> dyes(c, thisYear())).then(literal("year").executes(c -> dyes(c, thisYear()))
 						.then(argument("number", IntegerArgumentType.integer()).executes(c -> dyes(c, IntegerArgumentType.getInteger(c, "number"))))))
 				.then(test())
@@ -136,6 +139,7 @@ public final class RngsCommands {
 					Calculator.reload();
 					History.INSTANCE.load();
 					Checklist.INSTANCE.load(History.INSTANCE.newest());
+					AccessoryBag.INSTANCE.load();
 					Sounds.refresh();
 					return say(c, "Settings, presets, sounds and history were read again.");
 				}))

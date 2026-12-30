@@ -3,10 +3,12 @@ package com.brolikefrfr.skyblockrngs.client;
 import java.util.function.Supplier;
 
 import com.brolikefrfr.skyblockrngs.SkyblockRNGs;
+import com.brolikefrfr.skyblockrngs.client.accessories.AccessoryBag;
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.commands.RngsCommands;
 import com.brolikefrfr.skyblockrngs.client.config.Config;
 import com.brolikefrfr.skyblockrngs.client.detection.DropDetector;
+import com.brolikefrfr.skyblockrngs.client.gui.MpPanel;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
@@ -42,11 +44,13 @@ public class SkyblockRNGsClient implements ClientModInitializer {
 		Config.get().load();
 		History.INSTANCE.load();
 		Checklist.INSTANCE.load(History.INSTANCE.newest());
+		AccessoryBag.INSTANCE.load();
 		KeyMappingHelper.registerKeyMapping(OPEN_KEY);
 		KeyMappingHelper.registerKeyMapping(SKIP_KEY);
 		PictureInPictureRendererRegistry.register(context -> new ItemRenderer());
 		HudElementRegistry.addLast(SkyblockRNGs.id("reveal"), AnimationQueue.INSTANCE::draw);
 		MiscHud.register();
+		MpPanel.register();
 		DropDetector.register();
 		RngsCommands.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SkyblockRNGsClient::tick);
@@ -54,6 +58,7 @@ public class SkyblockRNGsClient implements ClientModInitializer {
 
 	private static void tick(Minecraft client) {
 		DropDetector.tick(client);
+		AccessoryBag.INSTANCE.tick(client);
 		Prices.INSTANCE.tick(Util.getMillis());
 
 		if (client.level == null) {

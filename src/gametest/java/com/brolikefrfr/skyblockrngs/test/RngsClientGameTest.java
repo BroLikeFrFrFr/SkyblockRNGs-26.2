@@ -12,6 +12,8 @@ import java.util.function.Supplier;
 
 import org.lwjgl.glfw.GLFW;
 
+import com.brolikefrfr.skyblockrngs.client.accessories.Accessory;
+import com.brolikefrfr.skyblockrngs.client.accessories.AccessoryBag;
 import com.brolikefrfr.skyblockrngs.client.animation.AnimationQueue;
 import com.brolikefrfr.skyblockrngs.client.animation.Playback;
 import com.brolikefrfr.skyblockrngs.client.animation.presets.Presets;
@@ -27,11 +29,13 @@ import com.brolikefrfr.skyblockrngs.client.gui.ChecklistScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.HudEditorScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.ItemListScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Calculator;
+import com.brolikefrfr.skyblockrngs.client.gui.MpScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.RngsScreen;
 import com.brolikefrfr.skyblockrngs.client.gui.Scope;
 import com.brolikefrfr.skyblockrngs.client.gui.UiScreen;
 import com.brolikefrfr.skyblockrngs.client.history.Checklist;
 import com.brolikefrfr.skyblockrngs.client.history.History;
+import com.brolikefrfr.skyblockrngs.client.pricing.Prices;
 import com.brolikefrfr.skyblockrngs.client.registry.ItemStacks;
 import com.brolikefrfr.skyblockrngs.client.registry.Looks;
 import com.brolikefrfr.skyblockrngs.client.registry.Registry;
@@ -91,6 +95,11 @@ public class RngsClientGameTest implements FabricClientGameTest {
 				return;
 			}
 
+			if (Boolean.getBoolean("rngs.mp")) {
+				magicalPower(context, world);
+				return;
+			}
+
 			reveals(context);
 			everyAnimation(context);
 			commands(context);
@@ -113,6 +122,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 			looks(context, world);
 			dyeYears(context);
 			phoenix(context, world);
+			magicalPower(context, world);
 			sizes(context);
 			hypixelPack(context);
 		}
@@ -972,7 +982,7 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		context.takeScreenshot("chances-command");
 		clear(context);
 		RngsScreen pages = openMenu(context);
-		for (String id : List.of("necrons_handle", "aquamarine_dye", "bone_dye", "chimera_1", "legendary_ghoul", "wild_strawberry_dye", "pure_blue_dye", "legendary_ender_dragon")) {
+		for (String id : List.of("necrons_handle", "aquamarine_dye", "bone_dye", "chimera_1", "common_scatha", "wild_strawberry_dye", "pure_blue_dye", "legendary_ender_dragon")) {
 			context.runOnClient(client -> pages.edit(new Scope(null, Registry.find(id)), "Items"));
 			context.waitTicks(3);
 			click(context, "Drop chances");
@@ -1214,6 +1224,318 @@ public class RngsClientGameTest implements FabricClientGameTest {
 		}
 	}
 
+	private static net.minecraft.world.item.ItemStack accessory(String id, String rarity, boolean raised) {
+		var known = Accessory.byId(id);
+		var listed = Registry.bySkyblockId(id);
+		var stack = (listed != null ? ItemStacks.of(listed) : ItemStacks.named(known.name())).copy();
+		var data = new net.minecraft.nbt.CompoundTag();
+		data.putString("id", id);
+
+		if (raised) {
+			data.putInt("rarity_upgrades", 1);
+		}
+
+		stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(data));
+		String line = raised ? "\u00A7ka\u00A7r " + rarity + " ACCESSORY \u00A7ka" : rarity + " ACCESSORY";
+		stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+				net.minecraft.network.chat.Component.literal("\u00A77Something it does."), net.minecraft.network.chat.Component.literal(line))));
+		return stack;
+	}
+
+	/** A slot of the bag for an accessory that the player does not have. */
+	private static net.minecraft.world.item.ItemStack missing(String name) {
+		var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:gray_dye"));
+		var stack = new net.minecraft.world.item.ItemStack(item);
+		stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("\u00A7c" + name));
+		return stack;
+	}
+
+	/** Opens a menu that looks like the accessory bag, as the server does it. */
+	private static void openBag(TestSingleplayerContext world, String title, List<net.minecraft.world.item.ItemStack> items) {
+		world.getServer().runOnServer(server -> {
+			var player = server.getPlayerList().getPlayers().getFirst();
+			var chest = new net.minecraft.world.SimpleContainer(54);
+			var glass = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:black_stained_glass_pane"));
+
+			for (int slot = 0; slot < 54; slot++) {
+				boolean edge = slot < 9 || slot >= 45 || slot % 9 == 0 || slot % 9 == 8;
+
+				if (edge) {
+					chest.setItem(slot, new net.minecraft.world.item.ItemStack(glass));
+				}
+			}
+
+			for (int i = 0; i < items.size(); i++) {
+				chest.setItem(10 + i / 7 * 9 + i % 7, items.get(i).copy());
+			}
+
+			player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> net.minecraft.world.inventory.ChestMenu.sixRows(id, inventory, chest),
+					net.minecraft.network.chat.Component.literal(title)));
+		});
+	}
+
+	/** Opens one page and waits until the panel next to it knows about it. */
+	private static void turnTo(ClientGameTestContext context, TestSingleplayerContext world, int page, int pages, List<net.minecraft.world.item.ItemStack> items) {
+		int before = read(context, AccessoryBag.INSTANCE::version);
+		openBag(world, "(" + page + "/" + pages + ") Accessory Bag", items);
+		context.waitFor(client -> AccessoryBag.INSTANCE.page() == page && AccessoryBag.INSTANCE.version() > before, 60);
+		context.waitTicks(3);
+	}
+
+	/** Looks at a made-up accessory bag with three pages, and follows what the panel next to it and /srng mp say about it. */
+	private static void magicalPower(ClientGameTestContext context, TestSingleplayerContext world) {
+		AccessoryBag bag = AccessoryBag.INSTANCE;
+		// Only written down, the test world does not know these commands.
+		List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
+		net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents.ALLOW_COMMAND.register(command -> {
+			if (command.matches("(recipe|ahs|bz) .*")) {
+				sent.add(command);
+				return false;
+			}
+
+			return true;
+		});
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		context.getInput().resizeWindow(1920, 1080);
+		tell(world, "\"\\u00a7aYou are playing on profile: \\u00a7eTest" + System.currentTimeMillis() % 100000 + "\"");
+		context.waitTicks(5);
+		command(context, "srng mp");
+		context.waitForScreen(MpScreen.class);
+		context.waitTicks(4);
+		context.takeScreenshot("mp-nothing-seen");
+		click(context, "Close");
+		context.waitForScreen(null);
+
+		var one = read(context, () -> List.of(accessory("WOLF_TALISMAN", "UNCOMMON", false), accessory("REAPER_ORB", "LEGENDARY", false), accessory("HEGEMONY_ARTIFACT", "LEGENDARY", false),
+				accessory("CANDY_RELIC", "MYTHIC", true), missing("Bits Talisman"), missing("Slayen't Ring")));
+		var two = read(context, () -> List.of(accessory("TITANIUM_RING", "EPIC", true), accessory("RAZOR_SHARP_SHARK_TOOTH_NECKLACE", "LEGENDARY", false), accessory("SPEED_TALISMAN", "COMMON", false),
+				missing("Master Skull - Tier 1"), missing("Bingo Talisman")));
+		var three = read(context, () -> List.of(accessory("WOLF_RING", "RARE", false), accessory("BAT_ARTIFACT", "LEGENDARY", false), accessory("EXPERIENCE_ARTIFACT", "EPIC", false),
+				missing("Skeleton Talisman"), missing("Zombie Talisman")));
+		boolean prices = true;
+
+		try {
+			context.waitFor(client -> Prices.INSTANCE.price("RECOMBOBULATOR_3000") != null && Prices.INSTANCE.price("SLAYENT_RING") != null, 400);
+		} catch (AssertionError e) {
+			prices = false;
+		}
+
+		System.out.println("[mp] prices " + prices);
+
+		// The panel follows the pages.
+		turnTo(context, world, 1, 3, one);
+		check(read(context, bag::toOpen).equals(List.of(2, 3)), "two pages are still unknown");
+		check(read(context, bag::owned).size() == 4, "missing accessories and glass are not counted: " + read(context, bag::owned));
+		check(context.computeOnClient(client -> com.brolikefrfr.skyblockrngs.client.gui.MpPanel.locate("best") != null), "the panel is next to the bag");
+		context.takeScreenshot("mp-bag-1");
+		turnTo(context, world, 2, 3, two);
+		check(read(context, bag::toOpen).equals(List.of(3)), "one page is left");
+		context.takeScreenshot("mp-bag-2");
+		turnTo(context, world, 3, 3, three);
+		check(read(context, bag::complete), "every page was read");
+		// 8 + 16 + 2 x 16 + 22, 12 + 16 + 3, 16 + 12. The Wolf Talisman gives nothing next to its ring.
+		check(read(context, () -> com.brolikefrfr.skyblockrngs.client.accessories.Upgrades.power(bag.owned())) == 137, "all of it together");
+		context.getInput().setCursorPos(5, 5);
+		context.waitTicks(3);
+		context.takeScreenshot("mp-bag-3");
+
+		// Reading the same pages again changes nothing.
+		int version = read(context, bag::version);
+		openBag(world, "(1/3) Accessory Bag", one);
+		context.waitTicks(12);
+		openBag(world, "(3/3) Accessory Bag", three);
+		context.waitTicks(12);
+		check(read(context, bag::version) == version && read(context, bag::complete), "nothing is new");
+
+		// Scrolling and clicking on the panel stays there, also with an item on the cursor.
+		double[] slot = context.computeOnClient(client -> {
+			int scale = client.getWindow().getGuiScale();
+			var screen = client.gui.screen();
+			return new double[] {((screen.width - 176) / 2 + 8 + 18 + 8) * scale, ((screen.height - 222) / 2 + 18 + 18 + 8) * scale};
+		});
+		context.getInput().setCursorPos(slot[0], slot[1]);
+		context.waitTicks(2);
+		context.takeScreenshot("mp-bag-tooltip");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(4);
+		check(context.computeOnClient(client -> !client.player.containerMenu.getCarried().isEmpty()), "an accessory is on the cursor");
+		context.waitFor(client -> bag.owned().size() == 9, 40);
+		point(context, "best");
+		context.waitTicks(3);
+		context.takeScreenshot("mp-bag-panel-tip");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.getInput().scroll(-3);
+		context.waitTicks(4);
+		check(context.computeOnClient(client -> !client.player.containerMenu.getCarried().isEmpty()), "it was not thrown away");
+		check(sent.isEmpty(), "nothing is sent with an item on the cursor, or by opening and turning pages: " + sent);
+		context.getInput().setCursorPos(slot[0], slot[1]);
+		context.waitTick();
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(4);
+		check(read(context, () -> bag.owned().size() == 10), "it is back in the bag, and the panel knows: " + read(context, bag::owned).size());
+
+		// One click is one command, and the bag stays open until the server opens something else.
+		point(context, "best");
+		var next = read(context, () -> com.brolikefrfr.skyblockrngs.client.accessories.Upgrades.find(bag.owned(), Prices.INSTANCE::price, line -> true)).getFirst().best();
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(12);
+		check(sent.equals(List.of("ahs " + next.name())), "left is the Auction House: " + sent);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.waitTick();
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+		context.waitTicks(12);
+		check(sent.size() == 2 && sent.get(1).equals(next.bazaar(Prices.INSTANCE::onBazaar)) && sent.get(1).startsWith("bz "), "right is the Bazaar, and a double click counts once: " + sent);
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_MIDDLE);
+		context.waitTicks(12);
+		check(sent.size() == 3 && sent.get(2).equals("recipe " + next.name()), "middle is the recipe: " + sent);
+		check(read(context, () -> bag.owned().size() == 10), "nothing in the bag was touched");
+		sent.clear();
+		context.getInput().setCursorPos(5, 5);
+		context.waitTick();
+
+		for (String side : List.of("Right", "Off", "Left")) {
+			context.runOnClient(client -> Config.get().settings.set(Settings.MP_SIDE, side));
+			context.waitTicks(4);
+			check(context.computeOnClient(client -> (com.brolikefrfr.skyblockrngs.client.gui.MpPanel.area() == null) == side.equals("Off")), "it is " + side);
+			context.takeScreenshot("mp-bag-" + side.toLowerCase(java.util.Locale.ROOT));
+		}
+
+		for (int[] size : new int[][] {{1280, 720}, {854, 480}, {2560, 1080}}) {
+			context.getInput().resizeWindow(size[0], size[1]);
+			context.waitTicks(5);
+			double[] at = context.computeOnClient(client -> com.brolikefrfr.skyblockrngs.client.gui.MpPanel.area());
+			check(at != null && at[0] >= 0 && at[0] + at[2] <= context.computeOnClient(client -> (client.gui.screen().width - 176) / 2.0), "it fits next to the bag");
+			context.takeScreenshot("mp-bag-" + size[0]);
+		}
+
+		context.getInput().resizeWindow(1920, 1080);
+		context.waitTicks(4);
+		check(context.computeOnClient(client -> com.brolikefrfr.skyblockrngs.client.gui.MpPanel.area() != null), "still there");
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitForScreen(null);
+		context.waitTicks(15);
+		check(context.computeOnClient(client -> client.gui.screen() == null), "nothing opens, because the panel said it already");
+
+		// The big menu.
+		command(context, "srng mp");
+		context.waitForScreen(MpScreen.class);
+		context.waitTicks(20);
+		var found = context.computeOnClient(client -> ((MpScreen) client.gui.screen()).upgrades());
+		System.out.println("[mp] " + found.size() + " upgrades, " + found.stream().filter(u -> u.best().coins() != null).count() + " with a price");
+		found.stream().filter(u -> u.ways().size() > 1).limit(60).forEach(u -> System.out.println("[mp] " + u.best().name() + ": " + u.verdict() + " "
+				+ u.ways().stream().map(w -> w.kind() + " " + w.coins() + " +" + w.gain()).toList()));
+		check(found.size() > 100, "many ways are left");
+		check(found.stream().noneMatch(u -> u.best().name().equals("Candy Relic")), "it cannot be recombobulated twice");
+		check(found.stream().anyMatch(u -> u.best().name().equals("Hegemony Artifact") && u.best().gain() == 12), "it counts twice");
+		context.takeScreenshot("mp-menu");
+		check(sent.isEmpty(), "opening it sends nothing");
+		// The Speed Ring is an upgrade with a recipe. Every click makes room for the menu that the server opens.
+		for (int button : new int[] {GLFW.GLFW_MOUSE_BUTTON_LEFT, GLFW.GLFW_MOUSE_BUTTON_RIGHT, GLFW.GLFW_MOUSE_BUTTON_MIDDLE}) {
+			if (context.computeOnClient(client -> client.gui.screen() == null)) {
+				command(context, "srng mp");
+				context.waitForScreen(MpScreen.class);
+				context.waitTicks(4);
+			}
+
+			click(context, "Upgrade");
+			point(context, "row 1");
+			context.waitTicks(2);
+			context.getInput().pressMouse(button);
+			context.waitTicks(12);
+			check(context.computeOnClient(client -> client.gui.screen() == null), "it makes room");
+		}
+
+		check(sent.equals(List.of("ahs Speed Ring", "bz Enchanted Sugar", "recipe Speed Ring")), "left, right and middle: " + sent);
+		System.out.println("[mp] clicks sent " + sent);
+		// Somewhere that is not SkyBlock.
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, true));
+		command(context, "srng mp");
+		context.waitForScreen(MpScreen.class);
+		context.waitTicks(4);
+		click(context, "row 1");
+		context.waitTicks(3);
+		check(sent.size() == 3 && context.computeOnClient(client -> client.gui.screen() instanceof MpScreen), "nothing happens outside of SkyBlock");
+		context.takeScreenshot("mp-menu-elsewhere");
+		context.runOnClient(client -> Config.get().settings.set(Settings.ONLY_SKYBLOCK, false));
+		sent.clear();
+		point(context, "row 3");
+		context.waitTicks(3);
+		context.takeScreenshot("mp-menu-third");
+
+		for (String tab : List.of("Buy", "Craft", "Upgrade", "Recomb", "Soulbound")) {
+			click(context, tab);
+			context.waitTicks(3);
+
+			if (context.computeOnClient(client -> locate(client.gui.screen(), "row 1") != null)) {
+				point(context, "row 1");
+				context.waitTicks(3);
+			}
+
+			context.takeScreenshot("mp-menu-" + tab.toLowerCase(java.util.Locale.ROOT));
+		}
+
+		var bound = context.computeOnClient(client -> ((MpScreen) client.gui.screen()).soulbound());
+		System.out.println("[mp] soulbound " + bound.size() + ": " + bound.stream().map(u -> u.best().name() + " +" + u.best().gain()).toList());
+		check(bound.size() > 24 && bound.stream().allMatch(u -> u.best().soulbound()), "all that are needed");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		check(sent.isEmpty() && context.computeOnClient(client -> client.gui.screen() instanceof MpScreen), "nothing to open for a soulbound one: " + sent);
+		context.getInput().scroll(-60);
+		context.waitTicks(3);
+		context.takeScreenshot("mp-menu-soulbound-end");
+		click(context, "All");
+		point(context, "row 5");
+		context.getInput().scroll(-20);
+		context.waitTicks(3);
+		context.takeScreenshot("mp-menu-scrolled");
+
+		for (String style : com.brolikefrfr.skyblockrngs.client.gui.Theme.STYLES) {
+			context.runOnClient(client -> Config.get().settings.set(Settings.UI_STYLE, style));
+			context.waitTicks(3);
+			context.takeScreenshot("mp-menu-" + style.toLowerCase(java.util.Locale.ROOT));
+		}
+
+		context.runOnClient(client -> Config.get().settings.unset(Settings.UI_STYLE));
+
+		for (int[] size : new int[][] {{1280, 720}, {854, 480}}) {
+			context.getInput().resizeWindow(size[0], size[1]);
+			context.waitTicks(4);
+			context.takeScreenshot("mp-menu-" + size[0]);
+		}
+
+		context.getInput().resizeWindow(1920, 1080);
+		context.runOnClient(client -> Config.get().settings.set(Settings.PRICES, false));
+		context.waitTicks(25);
+		context.takeScreenshot("mp-menu-no-prices");
+		context.runOnClient(client -> Config.get().settings.unset(Settings.PRICES));
+		click(context, "Close");
+		context.waitForScreen(null);
+
+		// Without the panel, the menu opens after every page was looked at and something is different.
+		context.runOnClient(client -> Config.get().settings.set(Settings.MP_SIDE, "Off"));
+		turnTo(context, world, 1, 3, read(context, () -> List.of(accessory("WOLF_TALISMAN", "UNCOMMON", false), accessory("REAPER_ORB", "MYTHIC", true),
+				accessory("HEGEMONY_ARTIFACT", "LEGENDARY", false), accessory("CANDY_RELIC", "MYTHIC", true), missing("Bits Talisman"), missing("Slayen't Ring"))));
+		openBag(world, "(2/3) Accessory Bag", two);
+		context.waitTicks(10);
+		openBag(world, "(3/3) Accessory Bag", three);
+		context.waitTicks(10);
+		context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		context.waitForScreen(MpScreen.class);
+		check(read(context, () -> com.brolikefrfr.skyblockrngs.client.accessories.Upgrades.power(bag.owned())) == 143, "6 more");
+		context.runOnClient(client -> client.gui.setScreen(null));
+		RngsScreen menu = openMenu(context);
+		context.runOnClient(client -> menu.open(Settings.MISC));
+		context.waitTicks(4);
+		context.takeScreenshot("mp-misc-tab");
+		context.runOnClient(client -> {
+			Config.get().settings.unset(Settings.MP_SIDE);
+			Config.get().settings.unset(Settings.ONLY_SKYBLOCK);
+			client.gui.setScreen(null);
+		});
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(3);
+	}
+
 	/** Runs only when a local copy of the pack was put into the resourcepacks folder. It is not part of the mod. */
 	private static void hypixelPack(ClientGameTestContext context) {
 		String pack = "file/Hypixel SkyBlock.zip";
@@ -1263,7 +1585,8 @@ public class RngsClientGameTest implements FabricClientGameTest {
 
 	private static double[] locate(net.minecraft.client.gui.screens.Screen screen, String label) {
 		return screen instanceof RngsScreen menu ? menu.locate(label) : screen instanceof HudEditorScreen editor ? editor.locate(label)
-				: screen instanceof ItemListScreen list ? list.locate(label) : screen instanceof UiScreen other ? other.locate(label) : null;
+				: screen instanceof ItemListScreen list ? list.locate(label) : screen instanceof UiScreen other ? other.locate(label)
+				: screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen ? com.brolikefrfr.skyblockrngs.client.gui.MpPanel.locate(label) : null;
 	}
 
 	private static void point(ClientGameTestContext context, String label) {
