@@ -19,8 +19,6 @@ Feel free to share the mod if you enjoy it but i am personally not promoting it 
 ## New in 1.0.6
 
 - `/srng mp` shows the next best Magical Power to get, and whether buying, crafting, upgrading or recombobulating is cheaper. It also shows up next to your accessory bag and updates with every page.
-- The Miscellaneous page says Horizontal and Vertical.
-- Smite VII and the Ghoul pet are gone, because they do not drop anymore.
 
 ## New in 1.0.5
 
